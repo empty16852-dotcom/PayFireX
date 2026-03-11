@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PayFire</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--fire1:#ff6b00;--dark:#090909;--muted:rgba(255,255,255,0.38);--green:#00e676;--red:#ff4444;--blue:#60a5fa;--purple:#a78bfa;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--dark);font-family:'Outfit',sans-serif;color:#fff;min-height:100vh;display:flex;justify-content:center;}
+#app{width:100%;max-width:430px;min-height:100vh;}
+.screen{display:none;flex-direction:column;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* AUTH */
+#authScreen{background:radial-gradient(ellipse at 25% 15%,rgba(255,107,0,0.12) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(255,61,0,0.07) 0%,transparent 50%),#090909;align-items:center;justify-content:center;padding:32px 24px;}
+.auth-top{text-align:center;margin-bottom:40px;}
+.logo-row{display:inline-flex;align-items:center;gap:11px;margin-bottom:8px;}
+.brand{font-size:38px;font-weight:900;letter-spacing:-2px;background:linear-gradient(130deg,#ffb300,#ff6b00,#ff3d00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.brand-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:3px;text-transform:uppercase;}
+.auth-card{background:rgba(255,255,255,0.028);border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:30px 24px;width:100%;}
+.auth-tabs{display:flex;margin-bottom:26px;background:rgba(255,255,255,0.04);border-radius:12px;padding:3px;}
+.auth-tab{flex:1;padding:10px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;border-radius:9px;transition:all 0.2s;}
+.auth-tab.active{background:rgba(255,107,0,0.15);color:var(--fire1);}
+.auth-form{display:none;flex-direction:column;gap:14px;}
+.auth-form.active{display:flex;}
+.field-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px;font-family:'JetBrains Mono',monospace;}
+.field-inp{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#fff;font-size:15px;padding:14px 16px;outline:none;font-family:'Outfit',sans-serif;transition:border-color 0.2s;}
+.field-inp:focus{border-color:rgba(255,107,0,0.4);}
+.field-inp::placeholder{color:rgba(255,255,255,0.18);}
+.auth-err{background:rgba(255,68,68,0.1);border:1px solid rgba(255,68,68,0.2);border-radius:10px;padding:10px 14px;font-size:12px;color:#ff8080;text-align:center;display:none;}
+.pbtn{width:100%;padding:15px;border-radius:13px;background:linear-gradient(135deg,#ff6b00,#ff3300);border:none;color:#fff;font-size:15px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(255,51,0,0.3);}
+.pbtn:disabled{background:rgba(255,255,255,0.07);box-shadow:none;cursor:not-allowed;color:rgba(255,255,255,0.25);}
+
+/* APP */
+#appScreen{background:var(--dark);}
+.page-content{flex:1;overflow-y:auto;padding-bottom:96px;}
+.page-content::-webkit-scrollbar{width:0;}
+.page{display:none;}
+.page.active{display:block;}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(9,9,9,0.97);backdrop-filter:blur(28px);border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-around;padding:10px 0 24px;z-index:100;}
+.nb{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 22px;}
+.nb-label{font-size:10px;color:rgba(255,255,255,0.26);font-weight:500;}
+.nb.active .nb-label{color:var(--fire1);}
+.nb-center{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#ff7a00,#ff3300);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:-16px;box-shadow:0 6px 28px rgba(255,51,0,0.42);transition:transform 0.2s;}
+.nb-center:active{transform:scale(0.95);}
+
+/* 3 DOTS BUTTON - discret */
+.dots-btn{position:fixed;top:14px;right:14px;background:none;border:none;cursor:pointer;padding:8px;z-index:50;opacity:0.25;}
+.dots-btn:active{opacity:0.6;}
+
+/* HOME */
+.home-top{padding:54px 24px 0;background:radial-gradient(ellipse at 80% -10%,rgba(255,107,0,0.08) 0%,transparent 55%);}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+.g-small{color:var(--muted);font-size:12px;margin-bottom:3px;}
+.g-name{font-size:18px;font-weight:700;}
+.av{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#ff6b00,#ff3300);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;}
+.bal-card{background:linear-gradient(140deg,#1c1000,#2d1400 55%,#180b00);border:1px solid rgba(255,107,0,0.18);border-radius:22px;padding:23px;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(255,51,0,0.1);margin-bottom:18px;}
+.bal-card::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,0,0.09) 0%,transparent 70%);}
+.bal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;position:relative;z-index:1;}
+.bal-lbl{color:rgba(255,255,255,0.4);font-size:11px;font-family:'JetBrains Mono',monospace;}
+.toggle-btn{background:rgba(255,255,255,0.07);border:none;border-radius:7px;color:rgba(255,255,255,0.38);padding:3px 9px;font-size:9px;font-family:'JetBrains Mono',monospace;cursor:pointer;}
+.bal-amt{font-size:40px;font-weight:900;letter-spacing:-2px;position:relative;z-index:1;margin-bottom:16px;}
+.bal-chips{display:flex;gap:8px;position:relative;z-index:1;}
+.chip{background:rgba(255,255,255,0.07);border-radius:7px;padding:5px 10px;font-size:10px;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,0.38);}
+.chip-live{background:rgba(0,230,118,0.1);color:#00e676;}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 24px 24px;}
+.act-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;text-align:left;transition:background 0.15s;}
+.act-card:active{background:rgba(255,255,255,0.07);}
+.act-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.act-lbl{color:#fff;font-size:14px;font-weight:600;}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 12px;}
+.st{font-size:15px;font-weight:700;}
+.sl{color:var(--fire1);font-size:12px;cursor:pointer;font-weight:500;}
+.txl{padding:0 24px;}
+.txr{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.txic{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.txinfo{flex:1;min-width:0;}
+.txname{font-size:13px;font-weight:600;}
+.txnote{font-size:11px;color:var(--muted);margin-top:2px;}
+.txamt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;flex-shrink:0;}
+.tx-empty{padding:32px 0;text-align:center;color:var(--muted);font-size:13px;}
+
+/* SEND */
+.ph{padding:54px 24px 16px;}
+.pt{font-size:26px;font-weight:900;letter-spacing:-1px;}
+.ps{color:var(--muted);font-size:13px;margin-top:3px;}
+.search-wrap{padding:0 24px 16px;position:relative;}
+.search-inp{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:14px;color:#fff;font-size:15px;padding:13px 16px 13px 44px;outline:none;font-family:'Outfit',sans-serif;transition:border-color 0.2s;}
+.search-inp:focus{border-color:rgba(255,107,0,0.4);}
+.search-inp::placeholder{color:rgba(255,255,255,0.2);}
+.search-ico{position:absolute;left:36px;top:22px;pointer-events:none;}
+.results{padding:0 24px;display:flex;flex-direction:column;gap:9px;}
+.user-row{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:13px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;text-align:left;}
+.user-row:active{background:rgba(255,107,0,0.08);}
+.uav{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:linear-gradient(135deg,#ff6b00,#ff3300);}
+.uname{font-size:14px;font-weight:600;}
+.utag{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.carr{color:rgba(255,255,255,0.17);font-size:17px;margin-left:auto;}
+.no-result{padding:40px 24px;text-align:center;color:var(--muted);font-size:13px;display:none;}
+.sw{padding:54px 24px 24px;}
+.back{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;font-family:'Outfit',sans-serif;font-weight:500;margin-bottom:26px;display:flex;align-items:center;gap:6px;padding:0;}
+.send-to{text-align:center;margin-bottom:28px;}
+.sav{width:62px;height:62px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;margin:0 auto 11px;background:linear-gradient(135deg,#ff6b00,#ff3300);}
+.sname{font-size:16px;font-weight:700;}
+.amt-wrap{text-align:center;margin-bottom:24px;}
+.amt-row{display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:6px;}
+.amt-cur{color:rgba(255,255,255,0.28);font-size:27px;font-weight:300;}
+.amt-inp{background:none;border:none;outline:none;color:#fff;font-size:48px;font-weight:900;width:180px;text-align:center;font-family:'Outfit',sans-serif;letter-spacing:-2px;}
+.amt-inp::placeholder{color:rgba(255,255,255,0.1);}
+.amt-sub{color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;}
+.shorts{display:flex;gap:7px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;}
+.sb{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:9px;color:rgba(255,255,255,0.6);font-size:12px;padding:7px 13px;cursor:pointer;font-family:'JetBrains Mono',monospace;}
+.note-inp{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:12px;color:#fff;font-size:14px;padding:13px 16px;outline:none;font-family:'Outfit',sans-serif;margin-bottom:20px;}
+.note-inp::placeholder{color:rgba(255,255,255,0.17);}
+.send-pbtn{width:100%;padding:16px;border-radius:14px;background:linear-gradient(135deg,#ff6b00,#ff3300);border:none;color:#fff;font-size:15px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(255,51,0,0.3);}
+.send-pbtn:disabled{background:rgba(255,255,255,0.06);box-shadow:none;cursor:not-allowed;color:rgba(255,255,255,0.22);}
+.cbox{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:22px;margin-bottom:20px;}
+.cc-center{text-align:center;margin-bottom:18px;}
+.cc-lbl{color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:1px;margin-bottom:6px;}
+.cc-amt{font-size:42px;font-weight:900;letter-spacing:-2px;}
+.cdiv{border:none;border-top:1px solid rgba(255,255,255,0.06);margin-bottom:14px;}
+.crow{display:flex;justify-content:space-between;margin-bottom:12px;}
+.cl2{color:var(--muted);font-size:13px;}
+.cr{font-size:13px;font-weight:600;}
+.sucwrap{text-align:center;padding:62px 24px 24px;}
+.sucring{width:84px;height:84px;border-radius:50%;background:rgba(0,230,118,0.08);border:1.5px solid rgba(0,230,118,0.25);display:flex;align-items:center;justify-content:center;margin:0 auto 22px;animation:pop 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.suctitle{font-size:25px;font-weight:900;margin-bottom:8px;}
+.sucsub{color:var(--muted);font-size:14px;margin-bottom:5px;}
+.sucref{color:rgba(255,255,255,0.17);font-size:11px;font-family:'JetBrains Mono',monospace;margin-bottom:36px;}
+.gbtn{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:13px;color:#fff;padding:13px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;margin-bottom:10px;}
+
+/* COMPTE */
+.cpthero{padding:54px 24px 24px;text-align:center;}
+.pav{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#ff6b00,#ff3300);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;margin:0 auto 13px;box-shadow:0 10px 32px rgba(255,107,0,0.28);}
+.pname{font-size:20px;font-weight:800;margin-bottom:4px;}
+.psub{color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 24px 20px;}
+.sbox{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;}
+.sval{font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.slbl{color:var(--muted);font-size:11px;}
+.mlist{padding:0 24px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+.mrow{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;}
+.mrow:active{background:rgba(255,255,255,0.07);}
+.mic{width:20px;text-align:center;flex-shrink:0;}
+.mlbl{font-size:14px;font-weight:600;color:#fff;}
+.mdesc{font-size:11px;color:var(--muted);margin-top:2px;}
+.marr{color:rgba(255,255,255,0.17);font-size:16px;margin-left:auto;}
+.lbtn{width:calc(100% - 48px);margin:8px 24px 0;padding:14px;background:rgba(255,68,68,0.07);border:1px solid rgba(255,68,68,0.17);border-radius:13px;color:var(--red);font-size:14px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;}
+
+/* PIN */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#111;border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:430px;}
+.modal-title{font-size:17px;font-weight:800;margin-bottom:6px;}
+.modal-sub{color:var(--muted);font-size:12px;margin-bottom:16px;}
+.modal-close{float:right;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:32px;height:32px;color:#fff;font-size:18px;cursor:pointer;}
+.modal-inp{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;font-size:15px;padding:12px 14px;outline:none;font-family:'Outfit',sans-serif;margin-bottom:14px;}
+.modal-inp:focus{border-color:rgba(255,107,0,0.4);}
+.modal-confirm{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#ff6b00,#ff3300);border:none;color:#fff;font-size:15px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;}
+.modal-confirm.danger{background:linear-gradient(135deg,#ff4444,#cc0000);}
+.pin-row{display:flex;gap:12px;justify-content:center;margin-bottom:20px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.2);}
+.pin-dot.filled{background:var(--fire1);border-color:var(--fire1);}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.nk{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;font-size:20px;font-weight:600;color:#fff;cursor:pointer;font-family:'Outfit',sans-serif;}
+.nk:active{background:rgba(255,107,0,0.15);}
+.nk.del{font-size:15px;color:var(--muted);}
+
+/* ADMIN */
+#adminScreen{background:#090909;flex-direction:column;}
+.adm-topbar{display:flex;align-items:center;justify-content:space-between;padding:48px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.adm-title{font-size:20px;font-weight:900;}
+.adm-tag{background:rgba(255,68,68,0.12);border:1px solid rgba(255,68,68,0.2);border-radius:6px;padding:2px 8px;font-size:10px;color:#ff6b6b;font-family:'JetBrains Mono',monospace;font-weight:700;margin-left:8px;}
+.adm-logout{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:9px;color:var(--muted);font-size:12px;padding:6px 12px;cursor:pointer;font-family:'Outfit',sans-serif;}
+.atabs{display:flex;padding:14px 20px 0;border-bottom:1px solid rgba(255,255,255,0.06);overflow-x:auto;}
+.atabs::-webkit-scrollbar{display:none;}
+.atab{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;padding:8px 14px;border-bottom:2px solid transparent;white-space:nowrap;}
+.atab.active{color:#fff;border-bottom-color:var(--fire1);}
+.apanel{display:none;padding:20px;flex:1;overflow-y:auto;}
+.apanel.active{display:block;}
+.apanel::-webkit-scrollbar{width:0;}
+.asgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.asbox{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;}
+.asbox.fire{border-color:rgba(255,107,0,0.2);background:rgba(255,107,0,0.05);}
+.asbox.green{border-color:rgba(0,230,118,0.2);background:rgba(0,230,118,0.04);}
+.asbox.blue{border-color:rgba(96,165,250,0.2);background:rgba(96,165,250,0.04);}
+.asbox.purple{border-color:rgba(167,139,250,0.2);background:rgba(167,139,250,0.04);}
+.asval{font-size:22px;font-weight:900;font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.aslbl{color:var(--muted);font-size:11px;}
+.sec-t{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:10px;margin-top:4px;}
+.acard{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;margin-bottom:10px;}
+.acard-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.acard-row:last-child{margin-bottom:0;}
+.acname{font-size:14px;font-weight:700;}
+.actag{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.acbal{font-size:14px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--fire1);}
+.acbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.abtn{border:none;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;}
+.abtn:active{transform:scale(0.96);}
+.abtn-green{background:rgba(0,230,118,0.1);color:#00e676;border:1px solid rgba(0,230,118,0.2);}
+.abtn-red{background:rgba(255,68,68,0.1);color:#ff4444;border:1px solid rgba(255,68,68,0.2);}
+.abtn-blue{background:rgba(96,165,250,0.1);color:#60a5fa;border:1px solid rgba(96,165,250,0.2);}
+.abtn-orange{background:rgba(255,107,0,0.1);color:#ff6b00;border:1px solid rgba(255,107,0,0.2);}
+.abtn-purple{background:rgba(167,139,250,0.1);color:#a78bfa;border:1px solid rgba(167,139,250,0.2);}
+.tx-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.tx-row:last-child{border-bottom:none;}
+.tx-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-name{font-size:12px;font-weight:600;}
+.tx-meta{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.tx-amt{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+.tx-del{background:none;border:none;color:rgba(255,68,68,0.4);cursor:pointer;font-size:16px;padding:0 6px;}
+.broadcast-area{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#fff;font-size:14px;padding:14px;outline:none;font-family:'Outfit',sans-serif;resize:none;min-height:90px;margin-bottom:10px;}
+.danger-zone{background:rgba(255,68,68,0.04);border:1px solid rgba(255,68,68,0.15);border-radius:14px;padding:14px;margin-bottom:10px;}
+.dz-title{color:#ff6b6b;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:1px;margin-bottom:10px;}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px;}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:11px 18px;font-size:13px;font-weight:600;z-index:999;display:none;white-space:nowrap;}
+.toast.show{display:block;animation:fadeT 2.5s forwards;}
+@keyframes fadeT{0%{opacity:0;transform:translateX(-50%) translateY(-8px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}75%{opacity:1}100%{opacity:0}}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,0.12);border-top-color:var(--fire1);border-radius:50%;animation:rot 0.75s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* MODAL ADMIN */
+#aEditModal .modal,#aConfirmModal .modal{max-width:430px;}
+
+/* ════ FIRE STOR ════ */
+#storScreen{background:#090909;display:none;flex-direction:column;min-height:100vh;position:fixed;inset:0;z-index:150;overflow-y:auto;}
+#storScreen.open{display:flex;}
+.stor-topbar{display:flex;align-items:center;gap:10px;padding:48px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.07);position:sticky;top:0;background:rgba(9,9,9,0.97);backdrop-filter:blur(12px);z-index:10;}
+.stor-logo{font-size:20px;font-weight:900;letter-spacing:-1px;flex-shrink:0;background:linear-gradient(135deg,#ffb300,#ff6b00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stor-search-wrap{flex:1;position:relative;}
+.stor-search{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:11px;color:#fff;font-size:13px;padding:10px 14px 10px 36px;outline:none;font-family:'Outfit',sans-serif;}
+.stor-search:focus{border-color:rgba(255,107,0,0.4);}
+.stor-search::placeholder{color:rgba(255,255,255,0.2);}
+.stor-search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:0.3;pointer-events:none;}
+.stor-bal{background:rgba(255,107,0,0.08);border:1px solid rgba(255,107,0,0.2);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:700;color:#ff6b00;font-family:'JetBrains Mono',monospace;flex-shrink:0;white-space:nowrap;}
+.stor-close-btn{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.stor-cats{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;}
+.stor-cats::-webkit-scrollbar{display:none;}
+.stor-cat{flex-shrink:0;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.38);cursor:pointer;white-space:nowrap;transition:all 0.15s;}
+.stor-cat.active{background:rgba(255,107,0,0.1);border-color:rgba(255,107,0,0.3);color:#ff6b00;}
+.stor-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.07);padding:0 16px;}
+.stor-tab{flex:1;padding:10px;background:none;border:none;border-bottom:2px solid transparent;color:rgba(255,255,255,0.35);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;}
+.stor-tab.active{color:#ff6b00;border-bottom-color:#ff6b00;}
+.stor-content{flex:1;overflow-y:auto;padding-bottom:24px;}
+.stor-content::-webkit-scrollbar{width:0;}
+.stor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px;}
+.stor-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform 0.18s;}
+.stor-card:active{transform:scale(0.97);}
+.stor-img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;}
+.stor-img-ph{width:100%;aspect-ratio:1/1;background:linear-gradient(135deg,rgba(255,107,0,0.07),rgba(255,51,0,0.03));display:flex;align-items:center;justify-content:center;}
+.stor-card-body{padding:9px 11px 11px;}
+.stor-card-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+.stor-card-desc{font-size:11px;color:rgba(255,255,255,0.38);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;margin-bottom:7px;}
+.stor-card-footer{display:flex;align-items:center;justify-content:space-between;}
+.stor-card-price{font-size:14px;font-weight:800;color:#ff6b00;font-family:'JetBrains Mono',monospace;}
+.stor-card-seller{font-size:10px;color:rgba(255,255,255,0.38);}
+.stor-sec-lbl{padding:12px 16px 4px;font-size:11px;font-weight:700;color:rgba(255,255,255,0.38);letter-spacing:1px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;}
+.stor-empty{padding:52px 20px;text-align:center;color:rgba(255,255,255,0.38);font-size:13px;}
+.stor-add-btn{position:fixed;bottom:30px;right:20px;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#ff6b00,#ff3300);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(255,107,0,0.45);z-index:20;transition:transform 0.15s;}
+.stor-add-btn:active{transform:scale(0.91);}
+#storDetail{display:none;position:fixed;inset:0;background:#090909;z-index:160;flex-direction:column;}
+#storDetail.open{display:flex;}
+.det-img-wrap{width:100%;aspect-ratio:1/1;overflow:hidden;position:relative;flex-shrink:0;}
+.det-img-wrap img{width:100%;height:100%;object-fit:cover;}
+.det-img-ph2{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(255,107,0,0.07),rgba(255,51,0,0.03));}
+.det-back-btn{position:absolute;top:52px;left:16px;width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;}
+.det-body2{padding:20px;flex:1;overflow-y:auto;}
+.det-body2::-webkit-scrollbar{width:0;}
+.det-cat-badge{display:inline-flex;align-items:center;background:rgba(255,107,0,0.08);border:1px solid rgba(255,107,0,0.18);border-radius:20px;padding:4px 12px;font-size:11px;color:rgba(255,160,80,0.9);font-family:'JetBrains Mono',monospace;font-weight:600;margin-bottom:12px;}
+.det-title2{font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px;}
+.det-price2{font-size:28px;font-weight:900;color:#ff6b00;font-family:'JetBrains Mono',monospace;margin-bottom:14px;}
+.det-desc2{font-size:14px;color:rgba(255,255,255,0.62);line-height:1.6;margin-bottom:18px;}
+.det-seller-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:13px;padding:12px 14px;margin-bottom:18px;}
+.det-seller-av{width:38px;height:38px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,rgba(255,107,0,0.2),rgba(255,51,0,0.1));border:1px solid rgba(255,107,0,0.2);display:flex;align-items:center;justify-content:center;}
+.det-buy-btn{width:100%;padding:16px;border-radius:14px;background:linear-gradient(135deg,#ff6b00,#ff3300);border:none;color:#fff;font-size:16px;font-weight:800;font-family:'Outfit',sans-serif;cursor:pointer;}
+.det-buy-btn:disabled{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.38);cursor:default;}
+#storAddForm{display:none;position:fixed;inset:0;background:#090909;z-index:170;flex-direction:column;}
+#storAddForm.open{display:flex;}
+.add-form-header{display:flex;align-items:center;gap:12px;padding:52px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.add-form-body{padding:20px;flex:1;overflow-y:auto;}
+.add-form-body::-webkit-scrollbar{width:0;}
+.photo-zone2{width:100%;aspect-ratio:16/9;border-radius:13px;border:2px dashed rgba(255,107,0,0.3);background:rgba(255,107,0,0.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;position:relative;overflow:hidden;transition:all 0.2s;margin-bottom:16px;}
+.photo-zone2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px;pointer-events:none;}
+.cat-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.cat-chip{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.38);cursor:pointer;transition:all 0.15s;}
+.cat-chip.active{background:rgba(255,107,0,0.1);border-color:rgba(255,107,0,0.3);color:#ff6b00;}
+#storBuyModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:300;align-items:flex-end;justify-content:center;}
+#storBuyModal.open{display:flex;}
+.order-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:13px;padding:13px;margin-bottom:9px;}
+.order-status{display:inline-flex;align-items:center;gap:5px;background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.18);border-radius:20px;padding:3px 10px;font-size:10px;color:#00e676;font-weight:600;font-family:'JetBrains Mono',monospace;margin-top:7px;}
+
+
+/* ════ MESSAGERIE ════ */
+#msgScreen{background:#090909;display:none;position:fixed;inset:0;z-index:180;flex-direction:column;}
+#msgScreen.open{display:flex;}
+#msgConv{background:#090909;display:none;position:fixed;inset:0;z-index:190;flex-direction:column;}
+#msgConv.open{display:flex;}
+.msg-topbar{display:flex;align-items:center;gap:12px;padding:48px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(9,9,9,0.98);flex-shrink:0;}
+.msg-back{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.msg-conv-list{flex:1;overflow-y:auto;padding:12px 16px;}
+.msg-conv-list::-webkit-scrollbar{width:0;}
+.conv-row{display:flex;align-items:center;gap:12px;padding:13px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;margin-bottom:9px;cursor:pointer;transition:background 0.15s;}
+.conv-row:active{background:rgba(255,107,0,0.07);}
+.conv-av{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#ff6b00,#ff3300);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0;}
+.conv-info{flex:1;min-width:0;}
+.conv-name{font-size:14px;font-weight:700;margin-bottom:2px;}
+.conv-last{font-size:12px;color:rgba(255,255,255,0.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.conv-item{font-size:11px;color:rgba(255,107,0,0.7);font-family:'JetBrains Mono',monospace;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.conv-unread{width:8px;height:8px;border-radius:50%;background:#ff6b00;flex-shrink:0;}
+.conv-time{font-size:10px;color:rgba(255,255,255,0.25);font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+/* CHAT */
+.chat-header{display:flex;align-items:center;gap:12px;padding:48px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(9,9,9,0.98);flex-shrink:0;}
+.chat-av{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ff6b00,#ff3300);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;}
+.chat-name{font-size:15px;font-weight:800;}
+.chat-item{font-size:11px;color:rgba(255,107,0,0.7);font-family:'JetBrains Mono',monospace;}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;}
+.chat-msgs::-webkit-scrollbar{width:0;}
+.bubble-wrap{display:flex;margin-bottom:10px;}
+.bubble-wrap.me{justify-content:flex-end;}
+.bubble{max-width:72%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.45;word-break:break-word;}
+.bubble.them{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.08);border-bottom-left-radius:5px;color:#fff;}
+.bubble.me{background:linear-gradient(135deg,#ff6b00,#ff3300);border-bottom-right-radius:5px;color:#fff;}
+.bubble-time{font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;font-family:'JetBrains Mono',monospace;}
+.bubble-wrap.me .bubble-time{text-align:right;}
+.chat-input-wrap{display:flex;align-items:center;gap:10px;padding:12px 16px 32px;border-top:1px solid rgba(255,255,255,0.07);background:rgba(9,9,9,0.98);flex-shrink:0;}
+.chat-inp{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:22px;color:#fff;font-size:14px;padding:11px 16px;outline:none;font-family:'Outfit',sans-serif;}
+.chat-inp::placeholder{color:rgba(255,255,255,0.2);}
+.chat-inp:focus{border-color:rgba(255,107,0,0.4);}
+.chat-send{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#ff6b00,#ff3300);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:transform 0.15s;}
+.chat-send:active{transform:scale(0.92);}
+.msg-empty{padding:52px 20px;text-align:center;color:rgba(255,255,255,0.3);font-size:13px;}
+.msg-notif{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#ff6b00;border:1.5px solid #090909;}
+
+
+/* ════ PANIER ════ */
+#cartScreen{background:#090909;display:none;position:fixed;inset:0;z-index:155;flex-direction:column;}
+#cartScreen.open{display:flex;}
+.cart-top{display:flex;align-items:center;gap:12px;padding:48px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(9,9,9,0.98);flex-shrink:0;}
+.cart-body{flex:1;overflow-y:auto;padding:14px 16px 140px;}
+.cart-body::-webkit-scrollbar{width:0;}
+.cart-row{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:11px;margin-bottom:9px;}
+.cart-img{width:54px;height:54px;border-radius:10px;object-fit:cover;flex-shrink:0;}
+.cart-img-ph{width:54px;height:54px;border-radius:10px;flex-shrink:0;background:rgba(255,107,0,0.07);display:flex;align-items:center;justify-content:center;}
+.cart-info{flex:1;min-width:0;}
+.cart-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cart-price{font-size:13px;color:#ff6b00;font-family:'JetBrains Mono',monospace;font-weight:700;margin-top:2px;}
+.cart-seller{font-size:11px;color:rgba(255,255,255,0.38);}
+.cart-del{background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.15);border-radius:8px;color:#ff6b6b;font-size:16px;padding:5px 9px;cursor:pointer;flex-shrink:0;font-family:'Outfit',sans-serif;}
+.cart-footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(9,9,9,0.98);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,0.07);padding:14px 16px 32px;}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.cart-total-lbl{font-size:13px;color:rgba(255,255,255,0.5);}
+.cart-total-amt{font-size:20px;font-weight:900;color:#ff6b00;font-family:'JetBrains Mono',monospace;}
+.cart-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#ff6b00;border:2px solid #090909;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;}
+
+/* ════ VIP ════ */
+#vipScreen{background:#090909;display:none;position:fixed;inset:0;z-index:155;flex-direction:column;overflow-y:auto;}
+#vipScreen.open{display:flex;}
+.vip-top{display:flex;align-items:center;gap:12px;padding:48px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(9,9,9,0.98);flex-shrink:0;position:sticky;top:0;z-index:10;}
+.vip-hero{text-align:center;padding:28px 20px 8px;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,0,0.1) 0%,transparent 60%);}
+.vip-hero-title{font-size:28px;font-weight:900;letter-spacing:-1px;margin-bottom:6px;}
+.vip-hero-sub{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.5;}
+.vip-cards{padding:16px;}
+.vip-card{border-radius:20px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden;}
+.vip-card.normal{background:linear-gradient(135deg,rgba(180,180,200,0.08),rgba(120,120,150,0.04));border:1px solid rgba(200,200,220,0.15);}
+.vip-card.plus{background:linear-gradient(135deg,rgba(96,165,250,0.08),rgba(167,139,250,0.05));border:1px solid rgba(130,100,250,0.25);}
+.vip-card.pro{background:linear-gradient(135deg,rgba(255,180,0,0.1),rgba(255,100,0,0.05));border:1px solid rgba(255,180,0,0.3);}
+.vip-card.active-plan{box-shadow:0 0 0 2px;}
+.vip-card.normal.active-plan{box-shadow:0 0 0 2px rgba(200,200,220,0.4);}
+.vip-card.plus.active-plan{box-shadow:0 0 0 2px rgba(130,100,250,0.5);}
+.vip-card.pro.active-plan{box-shadow:0 0 0 2px rgba(255,180,0,0.6);}
+.vip-sym{font-size:32px;margin-bottom:10px;display:block;}
+.vip-sym.normal{color:#c8c8dc;}
+.vip-sym.plus{color:#a78bfa;}
+.vip-sym.pro{color:#ffb300;}
+.vip-name{font-size:19px;font-weight:900;margin-bottom:3px;}
+.vip-price{font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.vip-price span{font-size:13px;font-weight:400;color:rgba(255,255,255,0.45);}
+.vip-renew{font-size:11px;color:rgba(255,255,255,0.38);font-family:'JetBrains Mono',monospace;margin-bottom:16px;}
+.vip-feats{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;}
+.vip-feat{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,0.75);}
+.vip-feat-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.vip-btn{width:100%;padding:13px;border-radius:13px;border:none;font-size:14px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;transition:opacity 0.15s;}
+.vip-btn:active{opacity:0.85;}
+.vip-btn.normal{background:rgba(200,200,220,0.12);color:#c8c8dc;border:1px solid rgba(200,200,220,0.2);}
+.vip-btn.plus{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;}
+.vip-btn.pro{background:linear-gradient(135deg,#ffb300,#ff6b00);color:#fff;}
+.vip-btn.cancel{background:rgba(255,68,68,0.08);color:#ff6b6b;border:1px solid rgba(255,68,68,0.15);}
+.vip-active-badge{position:absolute;top:14px;right:14px;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.vip-active-badge.normal{background:rgba(200,200,220,0.1);color:#c8c8dc;}
+.vip-active-badge.plus{background:rgba(130,100,250,0.15);color:#a78bfa;}
+.vip-active-badge.pro{background:rgba(255,180,0,0.15);color:#ffb300;}
+.vip-current-info{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px 16px;margin:0 16px 16px;}
+.vip-sym-sm{font-size:13px;font-weight:900;}
+.vip-sym-sm.normal{color:#c8c8dc;}
+.vip-sym-sm.plus{color:#a78bfa;}
+.vip-sym-sm.pro{color:#ffb300;}
+
+
+/* ════ LIMITED ════ */
+.limited-banner{position:relative;background:linear-gradient(135deg,rgba(255,51,0,0.12),rgba(255,107,0,0.06));border:1px solid rgba(255,107,0,0.35);border-radius:16px;padding:13px 14px;margin-bottom:9px;overflow:hidden;}
+.limited-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ff3300,#ff6b00,#ffb300);}
+.limited-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(255,51,0,0.15);border:1px solid rgba(255,51,0,0.3);border-radius:6px;padding:3px 8px;font-size:9px;font-weight:800;color:#ff4444;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;margin-bottom:7px;}
+.limited-timer{font-size:11px;color:rgba(255,160,80,0.8);font-family:'JetBrains Mono',monospace;margin-top:5px;}
+.limited-pulse{width:6px;height:6px;border-radius:50%;background:#ff4444;animation:pulse-red 1.2s infinite;}
+@keyframes pulse-red{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);}}
+.adm-limited-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+.adm-limited-img{width:42px;height:42px;border-radius:9px;object-fit:cover;flex-shrink:0;background:rgba(255,107,0,0.07);display:flex;align-items:center;justify-content:center;}
+
+
+/* ════ CARTE / PAIEMENT ════ */
+.pay-modal-inner{background:#131313;border-radius:24px 24px 0 0;padding:24px 20px 36px;width:100%;max-width:430px;}
+.pay-option{display:flex;align-items:center;gap:13px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:15px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;}
+.pay-option:active{background:rgba(255,107,0,0.07);border-color:rgba(255,107,0,0.25);}
+.pay-option-ico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pay-option-txt{flex:1;}
+.pay-option-title{font-size:15px;font-weight:700;margin-bottom:2px;}
+.pay-option-sub{font-size:12px;color:rgba(255,255,255,0.4);}
+.pay-option-arr{color:rgba(255,255,255,0.25);font-size:18px;}
+.card-code-display{background:#111;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:18px 20px;text-align:center;margin:14px 0;}
+.card-code-num{font-size:26px;font-weight:900;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:#fff;margin-bottom:4px;}
+.card-code-lbl{font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;}
+.card-inp-row{display:flex;gap:8px;margin-bottom:10px;}
+.card-num-block{width:48px;height:48px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;color:#fff;flex:1;}
+.card-num-block.filled{border-color:rgba(255,107,0,0.4);background:rgba(255,107,0,0.07);}
+/* Bouton VIP petit */
+.vip-mini-btn{display:flex;align-items:center;gap:8px;background:rgba(255,180,0,0.06);border:1px solid rgba(255,180,0,0.15);border-radius:12px;padding:10px 14px;cursor:pointer;width:100%;margin-bottom:10px;}
+.vip-mini-sym{font-size:16px;}
+.vip-mini-info{flex:1;text-align:left;}
+.vip-mini-title{font-size:13px;font-weight:700;color:rgba(255,255,255,0.85);}
+.vip-mini-sub{font-size:11px;color:rgba(255,180,0,0.6);font-family:'JetBrains Mono',monospace;}
+
+
+/* ════ OFFRE DE PRIX ════ */
+#offerModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:310;align-items:flex-end;justify-content:center;}
+#offerModal.open{display:flex;}
+.offer-inner{background:#131313;border-radius:24px 24px 0 0;padding:24px 20px 36px;width:100%;max-width:430px;}
+.offer-price-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.offer-price-inp{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;color:#fff;font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace;padding:14px 16px;outline:none;text-align:center;}
+.offer-price-inp:focus{border-color:rgba(255,107,0,0.5);}
+.offer-hint{font-size:11px;color:rgba(255,255,255,0.35);text-align:center;margin-bottom:14px;font-family:'JetBrains Mono',monospace;}
+.offer-notif{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;transition:background 0.15s;}
+.offer-notif:active{background:rgba(255,107,0,0.07);}
+.offer-notif-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.offer-notif-tag{font-size:10px;font-weight:800;font-family:'JetBrains Mono',monospace;padding:3px 8px;border-radius:6px;letter-spacing:1px;}
+.offer-notif-tag.pending{background:rgba(255,180,0,0.12);color:#ffb300;}
+.offer-notif-tag.accepted{background:rgba(0,230,118,0.1);color:#00e676;}
+.offer-notif-tag.refused{background:rgba(255,68,68,0.1);color:#ff6b6b;}
+.offer-notif-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.offer-notif-sub{font-size:12px;color:rgba(255,255,255,0.45);}
+.offer-actions{display:flex;gap:8px;margin-top:10px;}
+.offer-accept{flex:1;padding:10px;border-radius:11px;background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.25);color:#00e676;font-size:13px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;}
+.offer-refuse{flex:1;padding:10px;border-radius:11px;background:rgba(255,68,68,0.07);border:1px solid rgba(255,68,68,0.2);color:#ff6b6b;font-size:13px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;}
+.offer-notif-dot{width:7px;height:7px;border-radius:50%;background:#ffb300;flex-shrink:0;}
+
+
+/* ════ PAYFIRE REDEEM ════ */
+#redeemScreen{background:#090909;display:none;position:fixed;inset:0;z-index:186;flex-direction:column;}
+#redeemScreen.open{display:flex;}
+.redeem-top{display:flex;align-items:center;gap:12px;padding:48px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(9,9,9,0.98);flex-shrink:0;}
+.redeem-body{flex:1;overflow-y:auto;padding:20px 16px 40px;}
+.redeem-body::-webkit-scrollbar{width:0;}
+.redeem-hero{text-align:center;padding:16px 0 24px;}
+.redeem-hero-ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,rgba(0,230,118,0.15),rgba(0,180,90,0.08));border:1px solid rgba(0,230,118,0.2);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.redeem-hero-title{font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px;}
+.redeem-hero-sub{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.5;}
+.redeem-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:18px;margin-bottom:14px;}
+.redeem-sec{font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:12px;}
+.redeem-code-display{background:#111;border:1px solid rgba(0,230,118,0.2);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.redeem-code-val{font-size:18px;font-weight:900;font-family:'JetBrains Mono',monospace;letter-spacing:2px;color:#fff;}
+.redeem-code-amt{font-size:13px;font-weight:700;color:#00e676;font-family:'JetBrains Mono',monospace;}
+.redeem-copy-btn{background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.2);border-radius:9px;color:#00e676;font-size:11px;font-weight:700;padding:6px 12px;cursor:pointer;font-family:'Outfit',sans-serif;}
+.redeem-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.redeem-item:last-child{border-bottom:none;}
+.redeem-item-code{font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+.redeem-item-info{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px;}
+.redeem-item-amt{font-size:13px;font-weight:800;color:#00e676;font-family:'JetBrains Mono',monospace;}
+.redeem-item-used{font-size:11px;color:rgba(255,68,68,0.7);font-family:'JetBrains Mono',monospace;}
+.redeem-amt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.redeem-amt-btn{flex:1;min-width:60px;padding:10px 8px;border-radius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;cursor:pointer;text-align:center;transition:all 0.15s;}
+.redeem-amt-btn.active{background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.3);color:#00e676;}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- 3 DOTS - visible partout sur l'app -->
+<button class="dots-btn" id="dotsBtn" onclick="dotsClick()" style="display:none;">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="rgba(255,255,255,0.5)">
+    <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+  </svg>
+</button>
+
+<!-- AUTH -->
+<div id="authScreen" class="screen active">
+  <div class="auth-top">
+    <div class="logo-row">
+      <svg width="42" height="42" viewBox="0 0 52 52" fill="none" style="filter:drop-shadow(0 0 12px rgba(255,107,0,0.55))">
+        <path d="M26 48C26 48 8 38 8 24C8 14 16 6 26 6C36 6 44 14 44 24C44 38 26 48 26 48Z" fill="url(#ga1)"/>
+        <path d="M26 48C26 48 14 40 14 29C14 22 19 16 26 16C33 16 38 22 38 29C38 40 26 48 26 48Z" fill="url(#ga2)"/>
+        <path d="M26 48C26 48 18 43 18 35C18 30 21.5 26 26 26C30.5 26 34 30 34 35C34 43 26 48 26 48Z" fill="url(#ga3)"/>
+        <circle cx="26" cy="36" r="4.5" fill="white" opacity="0.82"/>
+        <defs>
+          <linearGradient id="ga1" x1="26" y1="6" x2="26" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffb300"/><stop offset="100%" stop-color="#ff3d00"/></linearGradient>
+          <linearGradient id="ga2" x1="26" y1="16" x2="26" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff6b00"/><stop offset="100%" stop-color="#ff1a00"/></linearGradient>
+          <linearGradient id="ga3" x1="26" y1="26" x2="26" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff9500"/><stop offset="100%" stop-color="#fff" stop-opacity="0.88"/></linearGradient>
+        </defs>
+      </svg>
+      <div class="brand">PayFire</div>
+    </div>
+    <div class="brand-sub">Paiements instantanes</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Connexion</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Inscription</button>
+    </div>
+    <div class="auth-form active" id="formLogin">
+      <div><div class="field-label">Pseudo</div><input class="field-inp" id="loginName" type="text" placeholder="Votre pseudo"></div>
+      <div><div class="field-label">Mot de passe</div><input class="field-inp" id="loginPass" type="password" placeholder="••••••••"></div>
+      <div class="auth-err" id="loginErr"></div>
+      <button class="pbtn" id="loginBtn" onclick="doLogin()">Se connecter</button>
+    </div>
+    <div class="auth-form" id="formRegister">
+      <div><div class="field-label">Pseudo</div><input class="field-inp" id="regName" type="text" placeholder="Choisissez un pseudo"></div>
+      <div><div class="field-label">Mot de passe</div><input class="field-inp" id="regPass" type="password" placeholder="Min. 6 caracteres"></div>
+      <div><div class="field-label">Confirmer</div><input class="field-inp" id="regPass2" type="password" placeholder="Repetez le mot de passe"></div>
+      <div class="auth-err" id="regErr"></div>
+      <button class="pbtn" id="regBtn" onclick="doRegister()">Creer mon compte</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="screen">
+  <div class="page-content">
+    <div id="homePage" class="page active">
+      <div class="home-top">
+        <div class="topbar">
+          <div><div class="g-small">Bonjour,</div><div class="g-name" id="homeUserName">...</div></div>
+          <div class="av" id="homeAv">--</div>
+        </div>
+        <div class="bal-card">
+          <div class="bal-top"><span class="bal-lbl">SOLDE DISPONIBLE</span><button class="toggle-btn" id="toggleBtn" onclick="toggleBal()">CACHER</button></div>
+          <div class="bal-amt" id="balAmt">0,00 EUR</div>
+          <div class="bal-chips"><div class="chip" id="uidChip">PAYFIRE</div><div class="chip chip-live">ACTIF</div></div>
+        </div>
+      </div>
+      <div class="act-grid">
+        <button class="act-card" onclick="switchPage('sendPage')">
+          <div class="act-ic" style="background:rgba(255,107,0,0.09);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ff6b00" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div>
+          <span class="act-lbl">Envoyer</span>
+        </button>
+        <button class="act-card" onclick="showReceive()">
+          <div class="act-ic" style="background:rgba(0,230,118,0.07);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>
+          <span class="act-lbl">Recevoir</span>
+        </button>
+      </div>
+      <div class="sh"><span class="st">Dernieres transactions</span><span class="sl" onclick="switchPage('historyPage')">Tout voir</span></div>
+      <div class="txl" id="homeTxList"><div class="tx-empty">Aucune transaction</div></div>
+    </div>
+
+    <div id="sendPage" class="page">
+      <div id="stepSearch">
+        <div class="ph"><div class="pt">Envoyer</div><div class="ps">Recherchez un utilisateur</div></div>
+        <div class="search-wrap">
+          <input class="search-inp" id="searchInp" type="text" placeholder="Entrez un pseudo..." oninput="searchUser()">
+          <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="results" id="searchResults"></div>
+        <div class="no-result" id="noResult">Aucun utilisateur trouve</div>
+      </div>
+      <div id="stepAmount" style="display:none;">
+        <div class="sw">
+          <button class="back" onclick="showStep('stepSearch')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Retour</button>
+          <div class="send-to"><div class="sav" id="sendAv">--</div><div class="sname" id="sendName"></div></div>
+          <div class="amt-wrap">
+            <div class="amt-row"><span class="amt-cur">EUR</span><input class="amt-inp" id="amtInp" type="number" min="0" placeholder="0" oninput="onAmt()"></div>
+            <div class="amt-sub" id="amtSub"></div>
+          </div>
+          <div class="shorts"><button class="sb" onclick="setAmt(10)">10</button><button class="sb" onclick="setAmt(20)">20</button><button class="sb" onclick="setAmt(50)">50</button><button class="sb" onclick="setAmt(100)">100</button></div>
+          <input class="note-inp" id="noteInp" type="text" placeholder="Note (optionnel)">
+          <button class="send-pbtn" id="contBtn" onclick="goConfirm()" disabled>Continuer</button>
+        </div>
+      </div>
+      <div id="stepConfirm" style="display:none;">
+        <div class="sw">
+          <button class="back" onclick="showStep('stepAmount')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Retour</button>
+          <div class="cbox">
+            <div class="cc-center"><div class="cc-lbl">MONTANT</div><div class="cc-amt" id="confAmt"></div></div>
+            <hr class="cdiv">
+            <div class="crow"><span class="cl2">Destinataire</span><span class="cr" id="confTo"></span></div>
+            <div class="crow"><span class="cl2">Note</span><span class="cr" id="confNote"></span></div>
+            <div class="crow"><span class="cl2">Frais</span><span class="cr" style="color:#00e676;">0,00 EUR</span></div>
+            <div class="crow" style="margin-bottom:0;"><span class="cl2">Nouveau solde</span><span class="cr" id="confNewBal"></span></div>
+          </div>
+          <button class="send-pbtn" id="confirmSendBtn" onclick="doSend()">Confirmer le transfert</button>
+        </div>
+      </div>
+      <div id="stepSuccess" style="display:none;">
+        <div class="sucwrap">
+          <div class="sucring"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="suctitle">Transfert effectue</div>
+          <div class="sucsub" id="sucSub"></div>
+          <div class="sucref" id="sucRef"></div>
+          <button class="gbtn" onclick="resetSend()">Nouveau transfert</button>
+          <button class="send-pbtn" onclick="switchPage('homePage');resetSend();">Retour a l'accueil</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="historyPage" class="page">
+      <div class="ph"><div class="pt">Historique</div><div class="ps">Tous vos mouvements</div></div>
+      <div class="txl" id="fullTxList"><div class="tx-empty">Aucune transaction</div></div>
+    </div>
+
+    <div id="comptePage" class="page">
+      <div class="cpthero">
+        <div class="pav" id="profAv">--</div>
+        <div class="pname" id="profName">...</div>
+        <div class="psub" id="profSub">@payfire</div>
+      </div>
+      <div class="stats-grid">
+        <div class="sbox"><div class="sval" style="color:#ff4444;" id="statSent">0,00 EUR</div><div class="slbl">Envoye ce mois</div></div>
+        <div class="sbox"><div class="sval" style="color:#00e676;" id="statRec">0,00 EUR</div><div class="slbl">Recu ce mois</div></div>
+      </div>
+      <div class="mlist">
+        <button class="mrow" onclick="openPinModal()">
+          <div class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div><div class="mlbl">Changer le PIN</div><div class="mdesc">Securisez votre compte</div></div><span class="marr">›</span>
+        </button>
+        <button class="mrow" onclick="showReceive()">
+          <div class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div><div class="mlbl">Mon pseudo</div><div class="mdesc">Partagez-le pour recevoir</div></div><span class="marr">›</span>
+        </button>
+        <button class="mrow" onclick="exportHistory()">
+          <div class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+          <div><div class="mlbl">Exporter l'historique</div><div class="mdesc">Format CSV</div></div><span class="marr">›</span>
+        </button>
+        <button class="mrow" onclick="showCardCodeModal()">
+          <div class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(96,165,250,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <div><div class="mlbl">Mon code de carte</div><div class="mdesc" id="cardRowDesc">Protege par mot de passe</div></div><span class="marr">›</span>
+        </button>
+        <button class="mrow" onclick="openOffersScreen()">
+          <div class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,180,0,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <div><div class="mlbl">Mes offres</div><div class="mdesc" id="offersRowDesc">Offres envoyees et recues</div></div><span class="marr" id="offersRowArr">›</span>
+        </button>
+        <button class="mrow" onclick="redeemOpen()">
+          <div class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(0,230,118,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
+          <div><div class="mlbl">PayFire Redeem</div><div class="mdesc">Codes cadeaux</div></div><span class="marr">›</span>
+        </button>
+        <button class="mrow" onclick="vipOpen()">
+          <div class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,180,0,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <div><div class="mlbl">Abonnement VIP</div><div class="mdesc" id="vipStatusLabel">Aucun abonnement actif</div></div><span class="marr" id="vipMiniSym">›</span>
+        </button>
+      </div>
+      <button class="lbtn" onclick="doLogout()">Se deconnecter</button>
+    </div>
+  </div>
+
+  <nav class="bnav">
+    <button class="nb" id="navStor" onclick="storOpen()">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="icoStor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="nb-label">Boutique</span>
+    </button>
+    <button class="nb active" id="navHome" onclick="switchPage('homePage')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="icoHome" style="stroke:#ff6b00"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="nb-label" style="color:#ff6b00;">Home</span>
+    </button>
+    <button class="nb-center" onclick="switchPage('sendPage');resetSend();">
+      <svg width="23" height="23" viewBox="0 0 52 52" fill="none">
+        <path d="M26 46C26 46 10 37 10 24C10 15 17 8 26 8C35 8 42 15 42 24C42 37 26 46 26 46Z" fill="url(#nb1)"/>
+        <path d="M26 46C26 46 15 39 15 29C15 23 20 17 26 17C32 17 37 23 37 29C37 39 26 46 26 46Z" fill="url(#nb2)"/>
+        <circle cx="26" cy="34" r="4" fill="white" opacity="0.9"/>
+        <defs>
+          <linearGradient id="nb1" x1="26" y1="8" x2="26" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffb300"/><stop offset="100%" stop-color="#ff3d00"/></linearGradient>
+          <linearGradient id="nb2" x1="26" y1="17" x2="26" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff8c00"/><stop offset="100%" stop-color="#fff" stop-opacity="0.85"/></linearGradient>
+        </defs>
+      </svg>
+    </button>
+    <button class="nb" id="navCompte" onclick="switchPage('comptePage')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="icoCompte" style="stroke:rgba(255,255,255,0.28)"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nb-label">Compte</span>
+    </button>
+    <button class="nb" id="navMsg" onclick="msgOpen()" style="position:relative;">
+      <span id="msgNotif" style="display:none;position:absolute;top:4px;right:18px;width:8px;height:8px;border-radius:50%;background:#ff6b00;border:1.5px solid #090909;"></span>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="icoMsg"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="nb-label">Messages</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ADMIN -->
+<div id="adminScreen" class="screen">
+  <div class="adm-topbar">
+    <div><span class="adm-title">PayFire</span><span class="adm-tag">ADMIN</span></div>
+    <button class="adm-logout" onclick="adminLogout()">Deconnexion</button>
+  </div>
+  <div class="atabs">
+    <button class="atab active" onclick="switchATab('aDash',this)">Dashboard</button>
+    <button class="atab" onclick="switchATab('aUsers',this)">Utilisateurs</button>
+    <button class="atab" onclick="switchATab('aTx',this)">Transactions</button>
+    <button class="atab" onclick="switchATab('aOutils',this)">Outils</button>
+  </div>
+  <div id="aDash" class="apanel active">
+    <div class="asgrid" id="aStatsGrid"></div>
+    <div class="sec-t">Derniers comptes</div>
+    <div id="aRecentUsers"></div>
+    <div class="sec-t" style="margin-top:14px;">Dernieres transactions</div>
+    <div id="aRecentTx" class="acard"></div>
+  </div>
+  <div id="aUsers" class="apanel">
+    <input class="modal-inp" id="aUserSearch" placeholder="Rechercher..." oninput="renderAUsers()" style="margin-bottom:14px;">
+    <div id="aUsersList"></div>
+  </div>
+  <div id="aTx" class="apanel">
+    <div class="sec-t">Toutes les transactions</div>
+    <div id="aAllTx"></div>
+  </div>
+  <div id="aOutils" class="apanel">
+    <div class="sec-t">Diffusion</div>
+    <div class="acard">
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px;">Notifier tous les utilisateurs</div>
+      <textarea class="broadcast-area" id="broadcastMsg" placeholder="Votre message..."></textarea>
+      <button class="abtn abtn-orange" style="width:100%;padding:11px;" onclick="doBroadcast()">Diffuser a tous</button>
+    </div>
+    <div class="sec-t" style="margin-top:14px;">Creer un compte fictif</div>
+    <div class="acard">
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input class="modal-inp" id="fakeUser" placeholder="Pseudo" style="margin:0;flex:1;">
+        <input class="modal-inp" id="fakeBal" placeholder="Solde" type="number" style="margin:0;width:90px;flex:none;">
+      </div>
+      <button class="abtn abtn-blue" style="width:100%;padding:11px;" onclick="createFakeUser()">Creer</button>
+    </div>
+
+    <div class="sec-t" style="margin-top:14px;">Articles epingles LIMITED</div>
+    <div class="acard">
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:12px;line-height:1.5;">Epinglez un article en haut de la boutique avec un badge LIMITED et un compte a rebours visible par tous.</div>
+      <div style="margin-bottom:10px;">
+        <div class="field-label" style="font-size:10px;color:rgba(255,255,255,0.38);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:5px;font-family:'JetBrains Mono',monospace;">ID ou titre de l article</div>
+        <input class="modal-inp" id="limitedSearch" placeholder="Rechercher un article..." oninput="adminSearchLimited()" style="margin-bottom:8px;">
+        <div id="limitedResults" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div>
+          <div class="field-label" style="font-size:10px;color:rgba(255,255,255,0.38);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:5px;font-family:'JetBrains Mono',monospace;">Duree</div>
+          <select class="modal-inp" id="limitedDuration" style="margin:0;cursor:pointer;">
+            <option value="3600">1 heure</option>
+            <option value="10800">3 heures</option>
+            <option value="21600">6 heures</option>
+            <option value="43200">12 heures</option>
+            <option value="86400" selected>24 heures</option>
+            <option value="259200">3 jours</option>
+            <option value="604800">7 jours</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label" style="font-size:10px;color:rgba(255,255,255,0.38);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:5px;font-family:'JetBrains Mono',monospace;">Label</div>
+          <input class="modal-inp" id="limitedLabel" placeholder="LIMITED" style="margin:0;">
+        </div>
+      </div>
+      <div id="limitedSelected" style="display:none;background:rgba(255,107,0,0.06);border:1px solid rgba(255,107,0,0.2);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;"></div>
+      <button class="abtn abtn-orange" style="width:100%;padding:11px;" onclick="adminPinLimited()">Epingler cet article</button>
+    </div>
+    <div class="sec-t" style="margin-top:14px;">Actuellement epingles</div>
+    <div id="adminLimitedList"></div>
+
+    <div class="sec-t" style="margin-top:14px;">Zone dangereuse</div>
+    <div class="danger-zone">
+      <div class="dz-title">ACTIONS IRREVERSIBLES</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="abtn abtn-red" onclick="confirmAdminAction('resetBal','Remettre tous les soldes a 0 ?')">Reset soldes</button>
+        <button class="abtn abtn-red" onclick="confirmAdminAction('delTx','Supprimer toutes les transactions ?')">Vider transactions</button>
+        <button class="abtn abtn-red" onclick="confirmAdminAction('delUsers','Supprimer tous les comptes ?')">Suppr. comptes</button>
+        <button class="abtn abtn-red" onclick="confirmAdminAction('nuke','TOUT EFFACER ?')">NUKE TOTAL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="modal-bg" id="pinModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closePinModal()">×</button>
+    <div class="modal-title">Definir un PIN</div>
+    <div class="modal-sub">Entrez un code a 4 chiffres</div>
+    <div class="pin-row" id="pinDots"><div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div></div>
+    <div class="numpad">
+      <button class="nk" onclick="pinKey('1')">1</button><button class="nk" onclick="pinKey('2')">2</button><button class="nk" onclick="pinKey('3')">3</button>
+      <button class="nk" onclick="pinKey('4')">4</button><button class="nk" onclick="pinKey('5')">5</button><button class="nk" onclick="pinKey('6')">6</button>
+      <button class="nk" onclick="pinKey('7')">7</button><button class="nk" onclick="pinKey('8')">8</button><button class="nk" onclick="pinKey('9')">9</button>
+      <button class="nk" style="visibility:hidden;"></button><button class="nk" onclick="pinKey('0')">0</button><button class="nk del" onclick="pinDel()">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN EDIT MODAL -->
+<div class="modal-bg" id="aEditModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAModal('aEditModal')">×</button>
+    <div class="modal-title" id="aEditTitle"></div>
+    <div class="modal-sub" id="aEditSub"></div>
+    <div id="aEditContent"></div>
+  </div>
+</div>
+
+<!-- ADMIN CONFIRM MODAL -->
+<div class="modal-bg" id="aConfirmModal">
+  <div class="modal">
+    <div class="modal-title" id="aConfTitle"></div>
+    <div class="modal-sub" style="margin-bottom:16px;" id="aConfSub">Cette action est irreversible.</div>
+    <div style="display:flex;gap:10px;">
+      <button class="modal-confirm" style="background:rgba(255,255,255,0.07);color:#fff;" onclick="closeAModal('aConfirmModal')">Annuler</button>
+      <button class="modal-confirm danger" id="aConfOkBtn">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOTS CODE MODAL -->
+<div class="modal-bg" id="dotsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAModal('dotsModal')">×</button>
+    <div class="modal-title">Acces restreint</div>
+    <div class="modal-sub">Entrez le code</div>
+    <input class="modal-inp" id="dotsCodeInp" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkDotsCode()">
+    <div class="auth-err" id="dotsErr" style="margin-bottom:12px;"></div>
+    <button class="modal-confirm" onclick="checkDotsCode()">Valider</button>
+  </div>
+</div>
+
+
+<!-- FIRE STOR -->
+<div id="storScreen">
+  <div class="stor-topbar">
+    <div class="stor-logo">Fire Stor</div>
+    <div class="stor-search-wrap">
+      <svg class="stor-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input class="stor-search" id="storSearchInp" placeholder="Rechercher..." oninput="storRender()">
+    </div>
+    <div style="position:relative;cursor:pointer;" onclick="cartOpen()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <div class="cart-badge" id="cartBadge" style="display:none;">0</div>
+    </div>
+    <div class="stor-bal" id="storBal">0,00</div>
+    <div class="stor-close-btn" onclick="storClose()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+  </div>
+  <div class="stor-tabs">
+    <button class="stor-tab active" id="sTabShop" onclick="sTab(0)">Boutique</button>
+    <button class="stor-tab" id="sTabOrders" onclick="sTab(1)">Mes achats</button>
+  </div>
+  <div class="stor-content">
+    <div id="sShop">
+      <div class="stor-cats" id="storCats"></div>
+      <div class="stor-sec-lbl" id="storLbl">Tous les articles</div>
+      <div class="stor-grid" id="storGrid"></div>
+    </div>
+    <div id="sOrders" style="display:none;">
+      <div class="stor-sec-lbl" style="padding-top:16px;">Mes achats</div>
+      <div id="storOrdersList" style="padding:0 16px;"></div>
+    </div>
+  </div>
+  <button class="stor-add-btn" onclick="storShowAdd()">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</div>
+<div id="storDetail">
+  <div class="det-img-wrap">
+    <div class="det-back-btn" onclick="storCloseDetail()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </div>
+    <div id="sDetImg"></div>
+  </div>
+  <div class="det-body2">
+    <div class="det-cat-badge" id="sDetCat"></div>
+    <div class="det-title2" id="sDetTitle"></div>
+    <div class="det-price2" id="sDetPrice"></div>
+    <div class="det-desc2" id="sDetDesc"></div>
+    <div class="det-seller-row">
+      <div class="det-seller-av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,160,80,0.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div style="font-size:14px;font-weight:700;" id="sDetSeller"></div><div style="font-size:11px;color:rgba(255,255,255,0.38);">Vendeur</div></div>
+    </div>
+    <div id="sBuySection"></div>
+  </div>
+</div>
+<div id="storAddForm">
+  <div class="add-form-header">
+    <div class="stor-close-btn" onclick="storCloseAdd()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div style="font-size:19px;font-weight:900;">Deposer une annonce</div>
+  </div>
+  <div class="add-form-body">
+    <input type="file" accept="image/*" id="sPhotoInput" onchange="sPreviewPhoto(event)" style="display:none;">
+    <div class="photo-zone2" onclick="document.getElementById('sPhotoInput').click()">
+      <img id="sPhotoPreview" style="display:none;">
+      <svg id="sPhotoIcon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="rgba(255,160,80,0.55)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <div style="font-size:13px;color:rgba(255,160,80,0.8);font-weight:600;pointer-events:none;" id="sPhotoLbl">Ajouter une photo</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.38);pointer-events:none;">Appuie pour choisir</div>
+    </div>
+    <div style="margin-bottom:14px;"><div class="field-label">Titre</div><input class="field-inp" id="sAddTitle" placeholder="Ex: iPhone 14 Pro"></div>
+    <div style="margin-bottom:14px;"><div class="field-label">Prix (EUR)</div><input class="field-inp" id="sAddPrice" type="number" placeholder="Ex: 350"></div>
+    <div style="margin-bottom:14px;"><div class="field-label">Description</div><textarea class="field-inp" id="sAddDesc" placeholder="Etat, infos..." style="resize:none;min-height:80px;"></textarea></div>
+    <div style="margin-bottom:20px;"><div class="field-label">Categorie</div><div class="cat-chips" id="sCatChips"></div></div>
+    <button class="pbtn" onclick="sSubmit()">Publier l annonce</button>
+    <div style="height:32px;"></div>
+  </div>
+</div>
+<div id="storBuyModal">
+  <div class="pay-modal-inner">
+    <!-- Etape 1 : choix mode paiement -->
+    <div id="payStep1">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div style="font-size:18px;font-weight:900;">Paiement</div>
+        <button class="modal-close" style="position:static;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:9px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;" onclick="payClose()">×</button>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.38);margin-bottom:18px;" id="sBuySub"></div>
+      <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">Selectionnez votre mode de paiement</div>
+      <!-- Solde -->
+      <div class="pay-option" onclick="payChooseSolde()">
+        <div class="pay-option-ico" style="background:rgba(255,107,0,0.1);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <div class="pay-option-txt">
+          <div class="pay-option-title">Payer via mon solde</div>
+          <div class="pay-option-sub" id="payBalLabel">Solde disponible : --</div>
+        </div>
+        <div class="pay-option-arr">›</div>
+      </div>
+      <!-- Carte -->
+      <div class="pay-option" onclick="payChooseCarte()">
+        <div class="pay-option-ico" style="background:rgba(96,165,250,0.1);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div class="pay-option-txt">
+          <div class="pay-option-title">Ajouter une carte</div>
+          <div class="pay-option-sub">Code a 8 chiffres</div>
+        </div>
+        <div class="pay-option-arr">›</div>
+      </div>
+      <!-- Redeem -->
+      <div class="pay-option" onclick="payChooseRedeem()">
+        <div class="pay-option-ico" style="background:rgba(0,230,118,0.1);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        </div>
+        <div class="pay-option-txt">
+          <div class="pay-option-title">PayFire Redeem</div>
+          <div class="pay-option-sub">Utiliser un code cadeau</div>
+        </div>
+        <div class="pay-option-arr">›</div>
+      </div>
+      <button style="width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.45);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;margin-top:4px;" onclick="payClose()">Annuler</button>
+    </div>
+    <!-- Etape 2a : confirmation solde -->
+    <div id="payStep2Solde" style="display:none;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <div style="cursor:pointer;" onclick="payBack()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+        <div style="font-size:18px;font-weight:900;">Confirmer l achat</div>
+      </div>
+      <div id="payConfirmInfo" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;margin-bottom:16px;"></div>
+      <button class="det-buy-btn" onclick="sConfirmBuy()">Oui, je confirme l achat</button>
+      <button style="width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.45);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;margin-top:8px;" onclick="payClose()">Annuler</button>
+    </div>
+    <!-- Etape 2b : saisie code carte -->
+    <div id="payStep2Carte" style="display:none;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <div style="cursor:pointer;" onclick="payBack()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+        <div style="font-size:18px;font-weight:900;">Code de carte</div>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:18px;">Entrez le code a 8 chiffres de votre carte Play Fire.</div>
+      <div class="card-inp-row" id="cardCodeBoxes"></div>
+      <input type="number" id="cardCodeInp" style="position:absolute;opacity:0;width:1px;height:1px;" oninput="cardCodeInput(this.value)" inputmode="numeric">
+      <div id="cardCodeErr" style="font-size:12px;color:#ff4444;text-align:center;margin-top:8px;display:none;">Code invalide. Verifiez et reessayez.</div>
+      <button class="det-buy-btn" style="margin-top:16px;" onclick="payWithCarte()">Valider et payer</button>
+      <button style="width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.45);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;margin-top:8px;" onclick="payClose()">Annuler</button>
+    </div>
+    <!-- Etape 2c : Redeem -->
+    <div id="payStep2Redeem" style="display:none;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <div style="cursor:pointer;" onclick="payBack()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+        <div style="font-size:18px;font-weight:900;">PayFire Redeem</div>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:18px;">Entrez votre code cadeau. Le montant du code doit couvrir le prix. Le reste sera credite sur votre solde.</div>
+      <input class="field-inp" id="redeemPayInp" placeholder="Ex: PFR-XXXX-XXXX" style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;">
+      <div id="redeemPayInfo" style="display:none;background:rgba(0,230,118,0.06);border:1px solid rgba(0,230,118,0.18);border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;text-align:center;"></div>
+      <div id="redeemPayErr" style="display:none;font-size:12px;color:#ff6b6b;text-align:center;margin-bottom:10px;"></div>
+      <button class="det-buy-btn" style="background:linear-gradient(135deg,#00c853,#00e676);margin-bottom:8px;" onclick="payWithRedeem()">Valider et payer</button>
+      <button style="width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.45);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;" onclick="payClose()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal code de carte (profil) -->
+<div class="modal-bg" id="cardCodeModal" style="display:none;">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('cardCodeModal').style.display='none'">x</button>
+    <div class="modal-title">Mon code de carte</div>
+    <div id="cardStatusBanner" style="display:none;background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.2);border-radius:10px;padding:9px 13px;margin-bottom:12px;font-size:12px;color:#ff6b6b;text-align:center;">Carte desactivee - les paiements par carte sont bloques</div>
+    <div class="modal-sub">Entrez votre mot de passe pour voir le code</div>
+    <input class="modal-inp" id="cardPassInp" type="password" placeholder="Mot de passe">
+    <div id="cardCodeErr2" style="font-size:12px;color:#ff4444;text-align:center;margin:6px 0;display:none;">Mot de passe incorrect</div>
+    <div id="cardCodeDisplay" style="display:none;" class="card-code-display">
+      <div class="card-code-num" id="cardCodeValue"></div>
+      <div class="card-code-lbl">Code de carte Play Fire</div>
+    </div>
+    <button class="modal-confirm" onclick="revealCardCode()">Voir mon code</button>
+    <button id="cardToggleBtn" style="width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,68,68,0.25);background:rgba(255,68,68,0.07);color:#ff6b6b;font-size:14px;font-weight:700;font-family:Outfit,sans-serif;cursor:pointer;margin-top:8px;display:none;" onclick="toggleCard()">Desactiver ma carte</button>
+  </div>
+</div>
+
+
+<!-- LISTE CONVERSATIONS -->
+<div id="msgScreen">
+  <div class="msg-topbar">
+    <div class="msg-back" onclick="msgClose()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <div style="font-size:19px;font-weight:900;letter-spacing:-0.5px;">Messages</div>
+  </div>
+  <div class="msg-conv-list" id="convList"></div>
+</div>
+
+<!-- CHAT -->
+<div id="msgConv">
+  <div class="chat-header">
+    <div class="msg-back" onclick="convBack()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </div>
+    <div class="chat-av" id="chatAv">--</div>
+    <div>
+      <div class="chat-name" id="chatName"></div>
+      <div class="chat-item" id="chatItem"></div>
+    </div>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-input-wrap">
+    <input class="chat-inp" id="chatInp" placeholder="Votre message..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="chat-send" onclick="sendMsg()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+
+<!-- PANIER -->
+<div id="cartScreen">
+  <div class="cart-top">
+    <div class="stor-close-btn" onclick="cartClose()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <div style="font-size:19px;font-weight:900;letter-spacing:-0.5px;">Mon panier</div>
+    <div style="margin-left:auto;font-size:12px;color:rgba(255,255,255,0.38);cursor:pointer;" onclick="cartClear()">Vider</div>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <div class="cart-total-lbl">Total</div>
+      <div class="cart-total-amt" id="cartTotal">0,00 EUR</div>
+    </div>
+    <button class="pbtn" onclick="cartCheckout()">Payer tout d un coup</button>
+  </div>
+</div>
+
+<!-- VIP -->
+<div id="vipScreen">
+  <div class="vip-top">
+    <div class="stor-close-btn" onclick="vipClose()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <div style="font-size:19px;font-weight:900;letter-spacing:-0.5px;">Abonnements VIP</div>
+  </div>
+  <div class="vip-hero">
+    <div class="vip-hero-title">Passe au niveau superieur</div>
+    <div class="vip-hero-sub">Debite chaque mois sur ton solde Play Fire.<br>Si le solde est insuffisant, l abonnement s arrete.</div>
+  </div>
+  <div id="vipCurrentInfo"></div>
+  <div class="vip-cards">
+
+    <!-- NORMAL -->
+    <div class="vip-card normal" id="vipCardNormal">
+      <span class="vip-sym normal">✦</span>
+      <div class="vip-name">VIP Normal</div>
+      <div class="vip-price">24,99<span>EUR</span></div>
+      <div class="vip-renew">/ mois - renouvellement automatique</div>
+      <div class="vip-feats">
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#c8c8dc;"></div>Badge ✦ a cote de ton pseudo</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#c8c8dc;"></div>Annonces remontees en haut</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#c8c8dc;"></div>Jusqu a 10 annonces simultanees</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#c8c8dc;"></div>Historique transactions illimite</div>
+      </div>
+      <button class="vip-btn normal" id="vipBtnNormal" onclick="vipSubscribe('normal')">S abonner pour 24,99 EUR/mois</button>
+    </div>
+
+    <!-- PLUS -->
+    <div class="vip-card plus" id="vipCardPlus">
+      <span class="vip-sym plus">◈</span>
+      <div class="vip-name">VIP+</div>
+      <div class="vip-price">49,99<span>EUR</span></div>
+      <div class="vip-renew">/ mois - renouvellement automatique</div>
+      <div class="vip-feats">
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#a78bfa;"></div>Tout le VIP Normal +</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#a78bfa;"></div>Badge ◈ couleur violette</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#a78bfa;"></div>Cashback 2% sur chaque achat</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#a78bfa;"></div>Articles exclusifs VIP only</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#a78bfa;"></div>Jusqu a 5 photos par annonce</div>
+      </div>
+      <button class="vip-btn plus" id="vipBtnPlus" onclick="vipSubscribe('plus')">S abonner pour 49,99 EUR/mois</button>
+    </div>
+
+    <!-- PRO -->
+    <div class="vip-card pro" id="vipCardPro">
+      <span class="vip-sym pro">♛</span>
+      <div class="vip-name">VIP PRO</div>
+      <div class="vip-price">79,99<span>EUR</span></div>
+      <div class="vip-renew">/ mois - renouvellement automatique</div>
+      <div class="vip-feats">
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#ffb300;"></div>Tout le VIP+ +</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#ffb300;"></div>Badge ♛ couleur or</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#ffb300;"></div>Annonces epinglees tout en haut</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#ffb300;"></div>Cashback 5% sur chaque achat</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#ffb300;"></div>Statistiques avancees des annonces</div>
+        <div class="vip-feat"><div class="vip-feat-dot" style="background:#ffb300;"></div>Acces en avant-premiere aux articles</div>
+      </div>
+      <button class="vip-btn pro" id="vipBtnPro" onclick="vipSubscribe('pro')">S abonner pour 79,99 EUR/mois</button>
+    </div>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+
+
+<!-- MODAL FAIRE UNE OFFRE -->
+<div id="offerModal">
+  <div class="offer-inner">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <div style="font-size:18px;font-weight:900;">Faire une offre</div>
+      <button style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:9px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:#fff;" onclick="offerClose()">x</button>
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:18px;" id="offerArticleInfo"></div>
+    <div class="offer-price-row">
+      <input class="offer-price-inp" id="offerPriceInp" type="number" placeholder="0" inputmode="decimal">
+      <div style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.5);font-family:'JetBrains Mono',monospace;">EUR</div>
+    </div>
+    <div class="offer-hint" id="offerHintTxt"></div>
+    <button class="det-buy-btn" onclick="submitOffer()">Envoyer mon offre au vendeur</button>
+    <button style="width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.45);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;margin-top:8px;" onclick="offerClose()">Annuler</button>
+  </div>
+</div>
+
+<!-- MODAL MES OFFRES (acheteur + vendeur) -->
+<div id="offersScreen" style="display:none;position:fixed;inset:0;background:#090909;z-index:185;flex-direction:column;">
+  <div style="display:flex;align-items:center;gap:12px;padding:48px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(9,9,9,0.98);">
+    <div class="stor-close-btn" onclick="document.getElementById('offersScreen').style.display='none'">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <div style="font-size:19px;font-weight:900;">Mes offres</div>
+    <div id="offersBadge" style="display:none;background:#ffb300;color:#000;font-size:10px;font-weight:800;border-radius:20px;padding:2px 8px;font-family:'JetBrains Mono',monospace;margin-left:4px;"></div>
+  </div>
+  <div style="display:flex;border-bottom:1px solid rgba(255,255,255,0.07);">
+    <button class="stor-tab active" id="oTabRec" onclick="oTab(0)">Recues</button>
+    <button class="stor-tab" id="oTabSent" onclick="oTab(1)">Envoyees</button>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:14px 16px;" id="offersContent"></div>
+</div>
+
+
+<!-- PAYFIRE REDEEM -->
+<div id="redeemScreen">
+  <div class="redeem-top">
+    <div class="stor-close-btn" onclick="redeemClose()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <div style="font-size:19px;font-weight:900;letter-spacing:-0.5px;">PayFire Redeem</div>
+  </div>
+  <div class="redeem-body">
+    <div class="redeem-hero">
+      <div class="redeem-hero-ico">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      </div>
+      <div class="redeem-hero-title">Codes cadeaux</div>
+      <div class="redeem-hero-sub">Cree des codes avec un montant.<br>N importe qui peut les utiliser pour payer.</div>
+    </div>
+
+    <!-- Generer un code -->
+    <div class="redeem-card">
+      <div class="redeem-sec">Generer un code</div>
+      <div class="redeem-amt-btns" id="redeemAmtBtns">
+        <div class="redeem-amt-btn" onclick="redeemPickAmt(5,this)">5</div>
+        <div class="redeem-amt-btn" onclick="redeemPickAmt(10,this)">10</div>
+        <div class="redeem-amt-btn" onclick="redeemPickAmt(20,this)">20</div>
+        <div class="redeem-amt-btn" onclick="redeemPickAmt(50,this)">50</div>
+        <div class="redeem-amt-btn" onclick="redeemPickAmt(100,this)">100</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <input class="field-inp" id="redeemCustomAmt" type="number" placeholder="Montant personnalise (EUR)" oninput="redeemCustomInput()" style="flex:1;margin:0;">
+      </div>
+      <div id="redeemBalWarn" style="display:none;font-size:12px;color:#ff6b6b;margin-bottom:10px;text-align:center;">Solde insuffisant pour creer ce code</div>
+      <button class="pbtn" onclick="redeemGenerate()" style="background:linear-gradient(135deg,#00c853,#00e676);">Generer le code</button>
+    </div>
+
+    <!-- Code généré -->
+    <div id="redeemGenResult" style="display:none;" class="redeem-card">
+      <div class="redeem-sec">Code genere</div>
+      <div class="redeem-code-display">
+        <div>
+          <div class="redeem-code-val" id="redeemGenCode"></div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px;">Code a partager</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="redeem-code-amt" id="redeemGenAmt"></div>
+          <button class="redeem-copy-btn" onclick="redeemCopyCode()" style="margin-top:6px;">Copier</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.35);text-align:center;line-height:1.5;">Ce montant a ete debite de ton solde.<br>Le code peut etre utilise par n importe qui.</div>
+    </div>
+
+    <!-- Mes codes -->
+    <div class="redeem-card">
+      <div class="redeem-sec">Mes codes generes</div>
+      <div id="redeemMyList"><div style="font-size:13px;color:rgba(255,255,255,0.3);text-align:center;padding:16px 0;">Aucun code pour le moment</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var ADMIN_CODE = "KSNDBSK0";
+var VIP_PRICES = {normal:24.99, plus:49.99, pro:79.99};
+var VIP_NAMES  = {normal:"VIP Normal", plus:"VIP+", pro:"VIP PRO"};
+var VIP_SYMS   = {normal:"✦", plus:"◈", pro:"♛"};
+var VIP_COLORS = {normal:"#c8c8dc", plus:"#a78bfa", pro:"#ffb300"};
+var PAGES = ["homePage","sendPage","historyPage","comptePage"];
+var S = {uid:null,name:null,balance:0,vis:true,history:[],sel:null,amt:0,note:""};
+
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function getUsers(){return lsGet("pf_users")||{};}
+function saveUsers(u){lsSet("pf_users",u);}
+function fmt(n){return (n||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" EUR";}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});
+  document.getElementById(id).classList.add("active");
+  document.getElementById("dotsBtn").style.display = (id==="appScreen") ? "block" : "none";
+}
+function setErr(id,msg){var e=document.getElementById(id);e.textContent=msg;e.style.display=msg?"block":"none";}
+function toast(msg,color){var t=document.getElementById("toast");t.textContent=msg;t.style.color=color||"#00e676";t.className="toast";void t.offsetWidth;t.className="toast show";}
+
+// BOOT
+window.addEventListener("DOMContentLoaded",function(){
+  var users=getUsers();
+  Object.values(users).forEach(function(u){if(u.balance===1000&&(!u.history||!u.history.length)){u.balance=0;}});
+  saveUsers(users);
+  var sess=lsGet("pf_session");
+  if(sess&&sess.uid){var u=getUsers();if(u[sess.uid]){S.uid=sess.uid;S.name=sess.name;loadUserData();startApp();return;}}
+  showScreen("authScreen");
+});
+
+function loadUserData(){var u=getUsers()[S.uid];if(!u)return;S.balance=u.balance||0;S.history=u.history||[];}
+function saveUserData(){var users=getUsers();if(!users[S.uid])return;users[S.uid].balance=S.balance;users[S.uid].history=S.history;saveUsers(users);}
+
+// AUTH
+function switchTab(t){
+  document.getElementById("tabLogin").classList.toggle("active",t==="login");
+  document.getElementById("tabRegister").classList.toggle("active",t==="register");
+  document.getElementById("formLogin").classList.toggle("active",t==="login");
+  document.getElementById("formRegister").classList.toggle("active",t==="register");
+  setErr("loginErr","");setErr("regErr","");
+}
+
+async function doRegister(){
+  var name=document.getElementById("regName").value.trim();
+  var pass=document.getElementById("regPass").value;
+  var pass2=document.getElementById("regPass2").value;
+  setErr("regErr","");
+  if(!name){setErr("regErr","Entrez un pseudo.");return;}
+  if(name.length<3){setErr("regErr","Pseudo trop court (min. 3).");return;}
+  if(pass.length<6){setErr("regErr","Mot de passe trop court (min. 6).");return;}
+  if(pass!==pass2){setErr("regErr","Les mots de passe ne correspondent pas.");return;}
+  var btn=document.getElementById("regBtn");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Creation...';
+  var users=getUsers();
+  var nameKey=name.toLowerCase().replace(/\s+/g,"_");
+  if(Object.values(users).some(function(u){return u.nameKey===nameKey;})){setErr("regErr","Pseudo deja pris.");btn.disabled=false;btn.textContent="Creer mon compte";return;}
+  var uid="pf"+Date.now();
+  var hash=await hashPass(pass);
+  users[uid]={name:name,nameKey:nameKey,passHash:hash,balance:0,history:[],createdAt:Date.now()};
+  saveUsers(users);
+  lsSet("pf_session",{uid:uid,name:name});
+  S.uid=uid;S.name=name;loadUserData();
+  btn.disabled=false;btn.textContent="Creer mon compte";
+  startApp();
+}
+
+async function doLogin(){
+  var name=document.getElementById("loginName").value.trim();
+  var pass=document.getElementById("loginPass").value;
+  setErr("loginErr","");
+  if(!name||!pass){setErr("loginErr","Remplissez tous les champs.");return;}
+  var btn=document.getElementById("loginBtn");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Connexion...';
+  var users=getUsers();
+  var nameKey=name.toLowerCase().replace(/\s+/g,"_");
+  var entry=Object.entries(users).find(function(e){return e[1].nameKey===nameKey;});
+  if(!entry){setErr("loginErr","Pseudo introuvable.");btn.disabled=false;btn.textContent="Se connecter";return;}
+  var uid=entry[0];var userData=entry[1];
+  var hash=await hashPass(pass);
+  if(hash!==userData.passHash){setErr("loginErr","Mot de passe incorrect.");btn.disabled=false;btn.textContent="Se connecter";return;}
+  lsSet("pf_session",{uid:uid,name:userData.name});
+  S.uid=uid;S.name=userData.name;loadUserData();
+  btn.disabled=false;btn.textContent="Se connecter";
+  startApp();
+}
+
+async function hashPass(p){
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p));
+  return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+}
+
+function doLogout(){lsSet("pf_session",null);S.uid=null;S.name=null;S.history=[];S.balance=0;showScreen("authScreen");}
+
+function vipBadge(uid){
+  var v = getVip(uid);
+  if(!v||v.status!=="active") return "";
+  return " <span class='vip-sym-sm "+v.plan+"' style='color:"+VIP_COLORS[v.plan]+";font-size:12px;'>"+VIP_SYMS[v.plan]+"</span>";
+}
+function startApp(){vipCheckRenewal();genCardCode(S.uid);checkOffersNotif();
+  var initials=S.name.split(" ").map(function(w){return w[0];}).join("").toUpperCase().slice(0,2);
+  var vipB=vipBadge(S.uid);
+  document.getElementById("homeUserName").innerHTML=S.name.split(" ")[0]+vipB;
+  document.getElementById("homeAv").textContent=initials;
+  document.getElementById("profAv").textContent=initials;
+  document.getElementById("profName").innerHTML=S.name+vipB;
+  document.getElementById("profSub").textContent="@"+S.name.toLowerCase().replace(/\s+/g,"_");
+  document.getElementById("uidChip").textContent=S.uid.slice(0,10).toUpperCase();
+  renderBal();switchPage("homePage");showScreen("appScreen");
+}
+
+function renderBal(){document.getElementById("balAmt").textContent=S.vis?fmt(S.balance):"****** EUR";document.getElementById("toggleBtn").textContent=S.vis?"CACHER":"AFFICHER";}
+function toggleBal(){S.vis=!S.vis;renderBal();}
+
+function renderTx(id,limit){
+  var el=document.getElementById(id);
+  var src=[...S.history].reverse();
+  var list=limit?src.slice(0,limit):src;
+  if(!list.length){el.innerHTML='<div class="tx-empty">Aucune transaction</div>';return;}
+  el.innerHTML=list.map(function(tx){
+    var p=tx.type==="received";
+    return '<div class="txr"><div class="txic" style="background:'+(p?"rgba(0,230,118,0.08)":"rgba(255,68,68,0.08)")+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="'+(p?"#00e676":"#ff4444")+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+(p?'<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>':'<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>')+'</svg></div><div class="txinfo"><div class="txname">'+tx.name+'</div><div class="txnote">'+(tx.note?tx.note+" · ":"")+(tx.date||"")+'</div></div><div class="txamt" style="color:'+(p?"#00e676":"#ff4444")+'">'+(p?"+":"-")+fmt(tx.amount)+'</div></div>';
+  }).join("");
+}
+
+function renderStats(){
+  var s=0,r=0;
+  S.history.forEach(function(t){t.type==="sent"?s+=t.amount:r+=t.amount;});
+  document.getElementById("statSent").textContent=fmt(s);
+  document.getElementById("statRec").textContent=fmt(r);
+}
+
+function switchPage(id){
+  PAGES.forEach(function(p){document.getElementById(p).classList.remove("active");});
+  document.getElementById(id).classList.add("active");
+  document.getElementById("icoHome").style.stroke="rgba(255,255,255,0.28)";
+  document.getElementById("icoCompte").style.stroke="rgba(255,255,255,0.28)";
+  document.querySelectorAll(".nb").forEach(function(b){b.classList.remove("active");});
+  if(id==="homePage"||id==="historyPage"){document.getElementById("navHome").classList.add("active");document.getElementById("icoHome").style.stroke="#ff6b00";}
+  else if(id==="comptePage"){document.getElementById("navCompte").classList.add("active");document.getElementById("icoCompte").style.stroke="#ff6b00";}
+  if(id==="homePage"){loadUserData();renderBal();renderTx("homeTxList",5);}
+  if(id==="historyPage"){loadUserData();renderTx("fullTxList",null);}
+  if(id==="comptePage"){loadUserData();renderStats();}
+}
+
+// SEARCH & SEND
+function searchUser(){
+  var q=document.getElementById("searchInp").value.trim().toLowerCase();
+  var results=document.getElementById("searchResults");
+  var noRes=document.getElementById("noResult");
+  results.innerHTML="";noRes.style.display="none";
+  if(q.length<1)return;
+  var users=getUsers();
+  var matches=Object.entries(users).filter(function(e){return e[0]!==S.uid&&(e[1].nameKey.includes(q)||e[1].name.toLowerCase().includes(q));});
+  if(!matches.length){noRes.style.display="block";return;}
+  results.innerHTML=matches.slice(0,8).map(function(e){
+    var uid=e[0];var u=e[1];
+    return '<button class="user-row" onclick="pickUser(\''+uid+'\',\''+u.name.replace(/'/g,"\\'")+'\')" ><div class="uav">'+u.name.split(" ").map(function(w){return w[0];}).join("").toUpperCase().slice(0,2)+'</div><div><div class="uname">'+u.name+'</div><div class="utag">@'+u.nameKey+'</div></div><span class="carr">›</span></button>';
+  }).join("");
+}
+
+function pickUser(uid,name){
+  S.sel={uid:uid,name:name};
+  var av=document.getElementById("sendAv");
+  av.textContent=name.split(" ").map(function(w){return w[0];}).join("").toUpperCase().slice(0,2);
+  document.getElementById("sendName").textContent=name;
+  document.getElementById("amtInp").value="";
+  document.getElementById("noteInp").value="";
+  document.getElementById("amtSub").textContent="Solde: "+fmt(S.balance);
+  document.getElementById("amtSub").style.color="";
+  document.getElementById("contBtn").disabled=true;
+  showStep("stepAmount");
+}
+
+function showStep(id){
+  ["stepSearch","stepAmount","stepConfirm","stepSuccess"].forEach(function(s){document.getElementById(s).style.display="none";});
+  document.getElementById(id).style.display="block";
+}
+
+function onAmt(){
+  var v=parseFloat(document.getElementById("amtInp").value)||0;
+  document.getElementById("contBtn").disabled=!(v>0&&v<=S.balance);
+  var sub=document.getElementById("amtSub");
+  if(v>S.balance){sub.textContent="Solde insuffisant";sub.style.color="#ff4444";}
+  else{sub.textContent="Solde: "+fmt(S.balance);sub.style.color="";}
+}
+function setAmt(v){document.getElementById("amtInp").value=v;onAmt();}
+
+function goConfirm(){
+  var v=parseFloat(document.getElementById("amtInp").value);
+  var n=document.getElementById("noteInp").value.trim();
+  if(!v||v<=0||v>S.balance)return;
+  S.amt=v;S.note=n;
+  document.getElementById("confAmt").textContent=fmt(v);
+  document.getElementById("confTo").textContent=S.sel.name;
+  document.getElementById("confNote").textContent=n||"—";
+  document.getElementById("confNewBal").textContent=fmt(S.balance-v);
+  showStep("stepConfirm");
+}
+
+function doSend(){
+  var btn=document.getElementById("confirmSendBtn");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Traitement...';
+  setTimeout(function(){
+    var now=new Date();
+    var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+    var txRef="PF-"+Math.random().toString(36).toUpperCase().slice(2,9);
+    S.balance-=S.amt;
+    S.history.push({type:"sent",name:S.sel.name,amount:S.amt,note:S.note,date:date,time:time,ref:txRef});
+    saveUserData();
+    var users=getUsers();
+    if(users[S.sel.uid]){
+      users[S.sel.uid].balance=(users[S.sel.uid].balance||0)+S.amt;
+      users[S.sel.uid].history=users[S.sel.uid].history||[];
+      users[S.sel.uid].history.push({type:"received",name:S.name,amount:S.amt,note:S.note,date:date,time:time,ref:txRef});
+      saveUsers(users);
+    }
+    document.getElementById("sucSub").textContent=fmt(S.amt)+" envoyes a "+S.sel.name;
+    document.getElementById("sucRef").textContent=txRef+" · "+time;
+    showStep("stepSuccess");
+    btn.disabled=false;btn.textContent="Confirmer le transfert";
+  },700);
+}
+
+function resetSend(){
+  S.sel=null;S.amt=0;S.note="";
+  var a=document.getElementById("amtInp"),n=document.getElementById("noteInp"),s=document.getElementById("searchInp");
+  if(a)a.value="";if(n)n.value="";if(s)s.value="";
+  document.getElementById("searchResults").innerHTML="";
+  document.getElementById("noResult").style.display="none";
+  showStep("stepSearch");
+}
+
+function showReceive(){alert("Votre pseudo PayFire :\n\n"+S.name+"\n\nCommuniquez-le pour recevoir un paiement.");}
+function exportHistory(){
+  if(!S.history.length){alert("Aucune transaction a exporter.");return;}
+  var rows=["Type,Nom,Montant,Note,Date,Ref"].concat(S.history.map(function(t){return t.type+","+t.name+","+t.amount+","+(t.note||"")+","+t.date+" "+t.time+","+(t.ref||"");}));
+  var blob=new Blob([rows.join("\n")],{type:"text/csv"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="payfire_historique.csv";a.click();
+}
+
+// PIN
+var pinVal="";
+function openPinModal(){pinVal="";updatePinDots();document.getElementById("pinModal").classList.add("open");}
+function closePinModal(){document.getElementById("pinModal").classList.remove("open");pinVal="";}
+function pinKey(k){if(pinVal.length>=4)return;pinVal+=k;updatePinDots();if(pinVal.length===4){setTimeout(function(){var users=getUsers();if(users[S.uid]){users[S.uid].pin=pinVal;saveUsers(users);}closePinModal();alert("PIN defini !");},200);}}
+function pinDel(){pinVal=pinVal.slice(0,-1);updatePinDots();}
+function updatePinDots(){for(var i=0;i<4;i++)document.getElementById("pd"+i).className="pin-dot"+(i<pinVal.length?" filled":"");}
+
+// 3 DOTS
+function dotsClick(){
+  document.getElementById("dotsCodeInp").value="";
+  setErr("dotsErr","");
+  document.getElementById("dotsModal").classList.add("open");
+  setTimeout(function(){document.getElementById("dotsCodeInp").focus();},100);
+}
+function checkDotsCode(){
+  var v=document.getElementById("dotsCodeInp").value;
+  if(v===ADMIN_CODE){
+    closeAModal("dotsModal");
+    showScreen("adminScreen");
+    renderAdminDash();
+  } else {
+    setErr("dotsErr","Code incorrect.");
+  }
+}
+
+// ADMIN
+function adminLogout(){showScreen("appScreen");}
+
+function switchATab(id,btn){
+  document.querySelectorAll(".atab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".apanel").forEach(function(p){p.classList.remove("active");});
+  btn.classList.add("active");
+  document.getElementById(id).classList.add("active");
+  if(id==="aDash")renderAdminDash();
+  if(id==="aUsers")renderAUsers();
+  if(id==="aTx")renderATx();
+  if(id==="aOutils")adminRenderLimited();
+}
+
+function renderAdminDash(){
+  var users=getUsers();
+  var uList=Object.entries(users);
+  var totalBal=uList.reduce(function(a,e){return a+(e[1].balance||0);},0);
+  var totalTx=uList.reduce(function(a,e){return a+(e[1].history?e[1].history.length:0);},0);
+  var allTx=[];
+  uList.forEach(function(e){if(e[1].history)e[1].history.forEach(function(t){allTx.push(Object.assign({},t,{_uid:e[0],_uname:e[1].name}));});});
+
+  document.getElementById("aStatsGrid").innerHTML=
+    aStat(uList.length,"Utilisateurs","fire","#ff6b00")+
+    aStat(fmt(totalBal),"En circulation","green","#00e676")+
+    aStat(totalTx,"Transactions","blue","#60a5fa")+
+    aStat(uList.filter(function(e){return(e[1].balance||0)>0;}).length,"Comptes actifs","purple","#a78bfa");
+
+  var recent=uList.sort(function(a,b){return(b[1].createdAt||0)-(a[1].createdAt||0);}).slice(0,3);
+  document.getElementById("aRecentUsers").innerHTML=recent.length?recent.map(function(e){
+    return '<div class="acard"><div class="acard-row"><div><div class="acname">'+e[1].name+'</div><div class="actag">@'+e[1].nameKey+'</div></div><div class="acbal">'+fmt(e[1].balance)+'</div></div></div>';
+  }).join(""):'<div class="empty">Aucun utilisateur</div>';
+
+  var rTx=allTx.slice(0,5);
+  document.getElementById("aRecentTx").innerHTML=rTx.length?rTx.map(function(t){
+    var p=t.type==="received";
+    return '<div class="tx-row"><div class="tx-dot" style="background:'+(p?"#00e676":"#ff4444")+'"></div><div class="tx-info"><div class="tx-name">'+t._uname+' → '+t.name+'</div><div class="tx-meta">'+(t.ref||"")+(t.date?" · "+t.date:"")+'</div></div><div class="tx-amt" style="color:'+(p?"#00e676":"#ff4444")+'">'+(p?"+":"-")+fmt(t.amount)+'</div></div>';
+  }).join(""):'<div class="empty">Aucune transaction</div>';
+}
+
+function aStat(val,lbl,type,color){return '<div class="asbox '+type+'"><div class="asval" style="color:'+color+'">'+val+'</div><div class="aslbl">'+lbl+'</div></div>';}
+
+function renderAUsers(){
+  var users=getUsers();
+  var q=(document.getElementById("aUserSearch")||{value:""}).value.toLowerCase();
+  var list=Object.entries(users).filter(function(e){return !q||e[1].name.toLowerCase().includes(q)||e[1].nameKey.includes(q);});
+  if(!list.length){document.getElementById("aUsersList").innerHTML='<div class="empty">Aucun utilisateur</div>';return;}
+  document.getElementById("aUsersList").innerHTML=list.map(function(e){
+    var uid=e[0];var u=e[1];
+    return '<div class="acard">'+
+      '<div class="acard-row"><div><div class="acname">'+u.name+'</div><div class="actag">@'+u.nameKey+' · '+(u.history?u.history.length:0)+' tx</div></div><div class="acbal">'+fmt(u.balance)+'</div></div>'+
+      '<div class="acbtns">'+
+        '<button class="abtn abtn-green" onclick="aOpenEdit(\'add\',\''+uid+'\',\''+u.name.replace(/'/g,"\\'")+'\')">+ Credit</button>'+
+        '<button class="abtn abtn-red" onclick="aOpenEdit(\'sub\',\''+uid+'\',\''+u.name.replace(/'/g,"\\'")+'\')">- Debit</button>'+
+        '<button class="abtn abtn-orange" onclick="aOpenEdit(\'set\',\''+uid+'\',\''+u.name.replace(/'/g,"\\'")+'\')">= Solde</button>'+
+        '<button class="abtn abtn-blue" onclick="aOpenEdit(\'name\',\''+uid+'\',\''+u.name.replace(/'/g,"\\'")+'\')">Renommer</button>'+
+        '<button class="abtn abtn-purple" onclick="aOpenEdit(\'pass\',\''+uid+'\',\''+u.name.replace(/'/g,"\\'")+'\')">MDP</button>'+
+        '<button class="abtn abtn-red" onclick="aConfirmDel(\''+uid+'\',\''+u.name.replace(/'/g,"\\'")+'\')">Suppr.</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+
+function aOpenEdit(type,uid,name){
+  var titles={add:"Crediter "+name,sub:"Debiter "+name,set:"Solde de "+name,name:"Renommer "+name,pass:"MDP de "+name};
+  var content="";
+  var users=getUsers();
+  if(type==="add"||type==="sub"){
+    content='<input class="modal-inp" id="aModInp" type="number" placeholder="Montant en EUR"><button class="modal-confirm'+(type==="sub"?" danger":"")+ '" onclick="aDoEdit(\''+type+'\',\''+uid+'\')">'+(type==="add"?"Crediter":"Debiter")+'</button>';
+  } else if(type==="set"){
+    content='<input class="modal-inp" id="aModInp" type="number" value="'+(users[uid].balance||0)+'" placeholder="Nouveau solde"><button class="modal-confirm" onclick="aDoEdit(\'set\',\''+uid+'\')">Appliquer</button>';
+  } else if(type==="name"){
+    content='<input class="modal-inp" id="aModInp" type="text" value="'+name+'"><button class="modal-confirm" onclick="aDoEdit(\'name\',\''+uid+'\')">Renommer</button>';
+  } else if(type==="pass"){
+    content='<input class="modal-inp" id="aModInp" type="password" placeholder="Nouveau mot de passe"><button class="modal-confirm" onclick="aDoEditPass(\''+uid+'\')">Changer</button>';
+  }
+  document.getElementById("aEditTitle").textContent=titles[type];
+  document.getElementById("aEditSub").textContent="";
+  document.getElementById("aEditContent").innerHTML=content;
+  document.getElementById("aEditModal").classList.add("open");
+}
+
+function aDoEdit(type,uid){
+  var v=document.getElementById("aModInp").value;
+  var users=getUsers();
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  if(type==="add"){
+    var n=parseFloat(v);if(!n||n<=0){alert("Montant invalide");return;}
+    users[uid].balance=(users[uid].balance||0)+n;
+    users[uid].history=users[uid].history||[];
+    users[uid].history.push({type:"received",name:"Admin PayFire",amount:n,note:"Credit admin",date:date,time:time,ref:"ADM-"+Math.random().toString(36).toUpperCase().slice(2,7)});
+    toast("+ "+fmt(n)+" credites");
+  } else if(type==="sub"){
+    var n=parseFloat(v);if(!n||n<=0){alert("Montant invalide");return;}
+    users[uid].balance=Math.max(0,(users[uid].balance||0)-n);
+    users[uid].history=users[uid].history||[];
+    users[uid].history.push({type:"sent",name:"Admin PayFire",amount:n,note:"Debit admin",date:date,time:time,ref:"ADM-"+Math.random().toString(36).toUpperCase().slice(2,7)});
+    toast("- "+fmt(n)+" debites","#ff4444");
+  } else if(type==="set"){
+    var n=parseFloat(v);if(isNaN(n)||n<0){alert("Invalide");return;}
+    users[uid].balance=n;
+    toast("Solde defini a "+fmt(n));
+  } else if(type==="name"){
+    if(!v||v.trim().length<2){alert("Pseudo invalide");return;}
+    users[uid].name=v.trim();
+    users[uid].nameKey=v.trim().toLowerCase().replace(/\s+/g,"_");
+    toast("Renomme en "+v.trim());
+  }
+  saveUsers(users);closeAModal("aEditModal");renderAUsers();renderAdminDash();
+}
+
+async function aDoEditPass(uid){
+  var v=document.getElementById("aModInp").value;
+  if(!v||v.length<6){alert("Min. 6 caracteres");return;}
+  var hash=await hashPass(v);
+  var users=getUsers();users[uid].passHash=hash;saveUsers(users);
+  closeAModal("aEditModal");toast("Mot de passe change");
+}
+
+function aConfirmDel(uid,name){
+  openAConfirm("Supprimer "+name+" ?",function(){
+    var users=getUsers();delete users[uid];saveUsers(users);renderAUsers();renderAdminDash();toast("Compte supprime","#ff4444");
+  });
+}
+
+function renderATx(){
+  var users=getUsers();
+  var allTx=[];
+  Object.entries(users).forEach(function(e){
+    if(e[1].history)e[1].history.forEach(function(t,i){allTx.push(Object.assign({},t,{_uid:e[0],_uname:e[1].name,_idx:i}));});
+  });
+  var el=document.getElementById("aAllTx");
+  if(!allTx.length){el.innerHTML='<div class="empty">Aucune transaction</div>';return;}
+  el.innerHTML='<div class="acard">'+allTx.slice(0,60).map(function(t){
+    var p=t.type==="received";
+    return '<div class="tx-row"><div class="tx-dot" style="background:'+(p?"#00e676":"#ff4444")+'"></div><div class="tx-info"><div class="tx-name">'+t._uname+' → '+t.name+'</div><div class="tx-meta">'+(t.ref||"")+(t.date?" · "+t.date:"")+(t.time?" "+t.time:"")+'</div></div><div class="tx-amt" style="color:'+(p?"#00e676":"#ff4444")+'">'+(p?"+":"-")+fmt(t.amount)+'</div><button class="tx-del" onclick="aDelTx(\''+t._uid+'\','+t._idx+')">×</button></div>';
+  }).join("")+'</div>';
+}
+
+function aDelTx(uid,idx){
+  var users=getUsers();
+  if(users[uid]&&users[uid].history){users[uid].history.splice(idx,1);saveUsers(users);renderATx();toast("Transaction supprimee","#ff4444");}
+}
+
+function doBroadcast(){
+  var msg=document.getElementById("broadcastMsg").value.trim();
+  if(!msg){alert("Entrez un message");return;}
+  var users=getUsers();
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  Object.keys(users).forEach(function(uid){
+    users[uid].history=users[uid].history||[];
+    users[uid].history.push({type:"received",name:"PayFire",amount:0,note:msg,date:date,time:time,ref:"BROADCAST"});
+  });
+  saveUsers(users);
+  document.getElementById("broadcastMsg").value="";
+  toast("Diffuse a "+Object.keys(users).length+" utilisateurs");
+}
+
+async function createFakeUser(){
+  var name=(document.getElementById("fakeUser").value||"").trim();
+  var bal=parseFloat(document.getElementById("fakeBal").value)||0;
+  if(!name){alert("Entrez un pseudo");return;}
+  var users=getUsers();
+  var nameKey=name.toLowerCase().replace(/\s+/g,"_");
+  if(Object.values(users).some(function(u){return u.nameKey===nameKey;})){alert("Pseudo deja pris");return;}
+  var uid="pf"+Date.now();
+  var hash=await hashPass(ADMIN_CODE);
+  users[uid]={name:name,nameKey:nameKey,passHash:hash,balance:bal,history:[],createdAt:Date.now()};
+  saveUsers(users);
+  document.getElementById("fakeUser").value="";
+  document.getElementById("fakeBal").value="";
+  toast("Compte '"+name+"' cree (mdp: "+ADMIN_CODE+")");
+  renderAdminDash();
+}
+
+var _adminActionCb=null;
+function confirmAdminAction(action,msg){
+  openAConfirm(msg,function(){
+    var users=getUsers();
+    if(action==="resetBal"){Object.keys(users).forEach(function(uid){users[uid].balance=0;});saveUsers(users);toast("Soldes remis a 0","#ff4444");}
+    else if(action==="delTx"){Object.keys(users).forEach(function(uid){users[uid].history=[];});saveUsers(users);toast("Transactions supprimees","#ff4444");}
+    else if(action==="delUsers"){saveUsers({});lsSet("pf_session",null);toast("Comptes supprimes","#ff4444");}
+    else if(action==="nuke"){localStorage.clear();toast("Tout efface","#ff4444");setTimeout(function(){location.reload();},1000);}
+    renderAdminDash();renderAUsers();
+  });
+}
+
+function openAConfirm(title,cb){
+  document.getElementById("aConfTitle").textContent=title;
+  _adminActionCb=cb;
+  document.getElementById("aConfOkBtn").onclick=function(){closeAModal("aConfirmModal");if(_adminActionCb)_adminActionCb();};
+  document.getElementById("aConfirmModal").classList.add("open");
+}
+function closeAModal(id){document.getElementById(id).classList.remove("open");}
+
+// ===== FIRE STOR =====
+var SCATS = ["Tout","Telephones","Vetements","Electronique","Jeux video","Voitures","Maison","Sport","Livres","Autre"];
+var sFilt = "Tout";
+var sDetId = null;
+var sPhoto = null;
+
+function getLst(){try{return JSON.parse(localStorage.getItem("fs_listings"))||[];}catch(e){return[];}}
+function saveLst(l){try{localStorage.setItem("fs_listings",JSON.stringify(l));}catch(e){}}
+function getOrd(){try{return JSON.parse(localStorage.getItem("fs_orders"))||[];}catch(e){return[];}}
+function saveOrd(o){try{localStorage.setItem("fs_orders",JSON.stringify(o));}catch(e){}}
+function fS(n){return(n||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" EUR";}
+
+function storOpen(){
+  document.getElementById("storScreen").classList.add("open");
+  sBuildCats();sBuildChips();sRefreshBal();storRender();
+  document.querySelectorAll(".nb").forEach(function(b){b.classList.remove("active");});
+  document.getElementById("icoHome").style.stroke="rgba(255,255,255,0.28)";
+  document.getElementById("icoCompte").style.stroke="rgba(255,255,255,0.28)";
+  document.getElementById("navStor").classList.add("active");
+  document.getElementById("icoStor").style.stroke="#ff6b00";
+}
+function storClose(){
+  document.getElementById("storScreen").classList.remove("open");
+  document.getElementById("icoStor").style.stroke="rgba(255,255,255,0.28)";
+  document.getElementById("navStor").classList.remove("active");
+  switchPage("homePage");
+}
+function sRefreshBal(){
+  if(!S.uid)return;
+  var u=getUsers()[S.uid];
+  document.getElementById("storBal").textContent=(u?u.balance:0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function sBuildCats(){
+  document.getElementById("storCats").innerHTML=SCATS.map(function(c){
+    return "<div class='stor-cat"+(c===sFilt?" active":"")+"' onclick=\"sFiltCat('"+c+"')\">"+c+"</div>";
+  }).join("");
+}
+function sBuildChips(){
+  document.getElementById("sCatChips").innerHTML=SCATS.slice(1).map(function(c){
+    return "<div class='cat-chip' onclick='sSelChip(this)'>"+c+"</div>";
+  }).join("");
+}
+function sFiltCat(c){sFilt=c;sBuildCats();storRender();document.getElementById("storLbl").textContent=c==="Tout"?"Tous les articles":c;}
+function sSelChip(el){document.querySelectorAll(".cat-chip").forEach(function(x){x.classList.remove("active");});el.classList.add("active");}
+function sTab(n){
+  document.getElementById("sTabShop").classList.toggle("active",n===0);
+  document.getElementById("sTabOrders").classList.toggle("active",n===1);
+  document.getElementById("sShop").style.display=n===0?"block":"none";
+  document.getElementById("sOrders").style.display=n===1?"block":"none";
+  if(n===1)sRenderOrders();
+}
+function vipRank(uid){var v=getVip(uid);if(!v||v.status!=="active")return 0;return v.plan==="pro"?3:v.plan==="plus"?2:1;}
+function storRender(){
+  var q=(document.getElementById("storSearchInp")||{value:""}).value.toLowerCase();
+  var limitedActive = getLimitedActive();
+  var limitedIds = limitedActive.map(function(x){return x.listingId;});
+  var list=getLst().filter(function(l){return(sFilt==="Tout"||l.cat===sFilt)&&!l.sold&&(!q||l.title.toLowerCase().includes(q));});
+  list.sort(function(a,b){
+    var aL = limitedIds.indexOf(a.id) !== -1 ? 100 : 0;
+    var bL = limitedIds.indexOf(b.id) !== -1 ? 100 : 0;
+    if(bL!==aL) return bL-aL;
+    return vipRank(b.sellerUid)-vipRank(a.sellerUid);
+  });
+  var g=document.getElementById("storGrid");
+  if(!list.length){g.innerHTML="<div class='stor-empty' style='grid-column:1/-1'>Aucun article</div>";return;}
+  g.innerHTML=list.map(function(l){
+    var ph="<div class='stor-img-ph'><svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='rgba(255,160,80,0.4)' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='2'/><circle cx='8.5' cy='8.5' r='1.5'/><polyline points='21 15 16 10 5 21'/></svg></div>";
+    var img=l.img?"<img class='stor-img' src='"+l.img+"' loading='lazy'>":ph;
+    var id=l.id;
+    var vipB=vipBadge(l.sellerUid);
+    var limItem=limitedActive.find(function(x){return x.listingId===l.id;});
+    var limBanner=limItem?"<div class='limited-tag'><div class='limited-pulse'></div>"+limItem.label+"</div><div class='limited-timer'>Expire dans "+limitedCountdown(limItem.expiresAt)+"</div>":"";
+    var limStyle=limItem?" style='position:relative;background:linear-gradient(135deg,rgba(255,51,0,0.09),rgba(255,107,0,0.04));border-color:rgba(255,107,0,0.35);border-radius:16px;overflow:visible;'":" ";
+    var topBar=limItem?"<div style='position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ff3300,#ff6b00,#ffb300);border-radius:16px 16px 0 0;'></div>":"";
+    return "<div class='stor-card'"+limStyle+">"
+      +topBar
+      +"<div onclick='sOpenDet(\""+id+"\")'>"
+      +img+"</div>"
+      +"<div class='stor-card-body' onclick='sOpenDet(\""+id+"\")'>"
+        +limBanner
+        +"<div class='stor-card-title'>"+l.title+"</div>"
+        +"<div class='stor-card-desc'>"+(l.desc||"")+"</div>"
+        +"<div class='stor-card-footer'>"
+          +"<div class='stor-card-price'>"+fS(l.price)+"</div>"
+          +"<div class='stor-card-seller'>"+vipB+"@"+l.sellerKey+"</div>"
+        +"</div>"
+      +"</div>"
+      +"<div style='padding:0 11px 11px;'><button onclick='cartAdd(\""+id+"\")' style='width:100%;padding:8px;border-radius:10px;background:rgba(255,107,0,0.1);border:1px solid rgba(255,107,0,0.2);color:#ff6b00;font-size:12px;font-weight:700;cursor:pointer;font-family:Outfit,sans-serif;'>+ Panier</button></div>"
+    +"</div>";
+  }).join("");
+}
+function sOpenDet(id){
+  var l=getLst().find(function(x){return x.id===id;});
+  if(!l)return;
+  sDetId=id;
+  document.getElementById("sDetImg").innerHTML=l.img?"<img style='width:100%;height:100%;object-fit:cover;' src='"+l.img+"'>":"<div class='det-img-ph2'></div>";
+  document.getElementById("sDetCat").textContent=l.cat||"Autre";
+  document.getElementById("sDetTitle").textContent=l.title;
+  document.getElementById("sDetPrice").textContent=fS(l.price);
+  document.getElementById("sDetDesc").textContent=l.desc||"";
+  document.getElementById("sDetSeller").textContent=l.sellerName;
+  var bs=document.getElementById("sBuySection");
+  if(l.sellerUid===S.uid){bs.innerHTML="<div style='text-align:center;padding:14px;font-size:13px;color:rgba(255,255,255,0.38);'>Ton annonce</div>";}
+  else if(l.sold){bs.innerHTML="<button class='det-buy-btn' disabled>Article vendu</button>";}
+  else{bs.innerHTML="<button class='det-buy-btn' onclick='sOpenBuy()'>Acheter - "+fS(l.price)+"</button>"
+    +"<button onclick='openOffer()' class='det-buy-btn' style='margin-top:9px;background:rgba(255,180,0,0.08);border:2px solid rgba(255,180,0,0.3);color:#ffb300;'>Faire une offre</button>";}
+  document.getElementById("storDetail").classList.add("open");
+}
+function storCloseDetail(){document.getElementById("storDetail").classList.remove("open");}
+function sOpenBuy(){
+  var l=getLst().find(function(x){return x.id===sDetId;});if(!l)return;
+  var u=getUsers()[S.uid];
+  document.getElementById("sBuySub").textContent=l.title+" - "+fS(l.price);
+  document.getElementById("payBalLabel").textContent="Solde disponible : "+fS(u?u.balance:0);
+  // Reset etapes
+  document.getElementById("payStep1").style.display="block";
+  document.getElementById("payStep2Solde").style.display="none";
+  document.getElementById("payStep2Carte").style.display="none";
+  document.getElementById("storBuyModal").classList.add("open");
+}
+function sConfirmBuy(){
+  if(window._cartMode){cartDoProcess("solde");return;}
+  var list=getLst();var l=list.find(function(x){return x.id===sDetId;});
+  if(!l||l.sold){toast("Deja vendu","#ff4444");document.getElementById("storBuyModal").classList.remove("open");return;}
+  var users=getUsers();var buyer=users[S.uid];var seller=users[l.sellerUid];
+  if((buyer.balance||0)<l.price){toast("Solde insuffisant","#ff4444");document.getElementById("storBuyModal").classList.remove("open");return;}
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  var ref="FS-"+Math.random().toString(36).toUpperCase().slice(2,8);
+  buyer.balance=(buyer.balance||0)-l.price;
+  buyer.history=buyer.history||[];
+  buyer.history.push({type:"sent",name:"Fire Stor",amount:l.price,note:"Achat: "+l.title,date:date,time:time,ref:ref});
+  if(seller){seller.balance=(seller.balance||0)+l.price;seller.history=seller.history||[];seller.history.push({type:"received",name:"Fire Stor",amount:l.price,note:"Vente: "+l.title,date:date,time:time,ref:ref});}
+  saveUsers(users);S.balance=buyer.balance;renderBal();
+  l.sold=true;saveLst(list);
+  var ords=getOrd();ords.push({id:"ord"+Date.now(),title:l.title,price:l.price,sellerName:l.sellerName,buyerUid:S.uid,date:date,time:time,ref:ref});saveOrd(ords);
+  document.getElementById("storBuyModal").classList.remove("open");
+  storCloseDetail();storRender();sRefreshBal();toast("Achete pour "+fS(l.price));
+  // Creer conversation
+  var ncid = convId(S.uid, l.sellerUid, "ord"+Date.now());
+  var nm = getMsgs();
+  if(!nm[ncid]){nm[ncid]={members:[S.uid,l.sellerUid],item:l.title,messages:[]};saveMsgs(nm);}
+  curConvId = ncid;
+  // Proposer de contacter
+  setTimeout(function(){
+    var bs = document.getElementById("sBuySection");
+    if(bs) bs.innerHTML = "<div style='text-align:center;padding:16px;'><div style='font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:12px;'>Achat confirme !</div><button class='det-buy-btn' onclick='msgOpen()' style='font-size:14px;background:rgba(255,255,255,0.07);box-shadow:none;'>Contacter le vendeur</button></div>";
+  }, 200);
+}
+function storShowAdd(){
+  sPhoto=null;
+  document.getElementById("sAddTitle").value="";document.getElementById("sAddPrice").value="";document.getElementById("sAddDesc").value="";
+  document.getElementById("sPhotoPreview").style.display="none";document.getElementById("sPhotoInput").value="";
+  document.getElementById("sPhotoLbl").textContent="Ajouter une photo";
+  document.querySelectorAll(".cat-chip").forEach(function(x){x.classList.remove("active");});
+  document.getElementById("storAddForm").classList.add("open");
+}
+function storCloseAdd(){document.getElementById("storAddForm").classList.remove("open");}
+function sPreviewPhoto(e){
+  var file=e.target.files[0];if(!file)return;
+  var r=new FileReader();r.onload=function(ev){sPhoto=ev.target.result;var p=document.getElementById("sPhotoPreview");p.src=sPhoto;p.style.display="block";document.getElementById("sPhotoLbl").textContent="Photo ajoutee";};r.readAsDataURL(file);
+}
+function sSubmit(){
+  var title=document.getElementById("sAddTitle").value.trim();
+  var price=parseFloat(document.getElementById("sAddPrice").value);
+  var desc=document.getElementById("sAddDesc").value.trim();
+  var ce=document.querySelector(".cat-chip.active");var cat=ce?ce.textContent:"Autre";
+  if(!title){toast("Entre un titre","#ff4444");return;}
+  if(!price||price<=0){toast("Prix invalide","#ff4444");return;}
+  var users=getUsers();var u=users[S.uid];
+  var list=getLst();
+  list.unshift({id:"lst"+Date.now(),title:title,price:price,desc:desc,cat:cat,img:sPhoto,sellerUid:S.uid,sellerName:u?u.name:S.name,sellerKey:u?u.nameKey:S.name.toLowerCase(),sold:false,createdAt:Date.now()});
+  saveLst(list);storCloseAdd();storRender();toast(title+" publie!");
+}
+function sRenderOrders(){
+  var ords=getOrd().filter(function(o){return o.buyerUid===S.uid;}).reverse();
+  var el=document.getElementById("storOrdersList");
+  if(!ords.length){el.innerHTML="<div class='stor-empty'>Aucun achat</div>";return;}
+  el.innerHTML=ords.map(function(o){
+    return "<div class='order-card'>"
+      +"<div style='display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;'>"
+        +"<div style='font-size:13px;font-weight:700;'>"+o.title+"</div>"
+        +"<div style='font-size:13px;font-weight:800;color:#ff6b00;font-family:monospace;'>"+fS(o.price)+"</div>"
+      +"</div>"
+      +"<div style='font-size:11px;color:rgba(255,255,255,0.38);'>@"+o.sellerName+" - "+o.date+"</div>"
+      +"<div style='display:flex;align-items:center;justify-content:space-between;margin-top:7px;'>"
+        +"<div class='order-status'><svg width='7' height='7' viewBox='0 0 8 8' fill='#00e676'><circle cx='4' cy='4' r='4'/></svg>Achete</div>"
+        +"<button onclick='msgOpen()' style='background:rgba(255,107,0,0.1);border:1px solid rgba(255,107,0,0.25);border-radius:9px;color:#ff6b00;font-size:11px;font-weight:700;padding:5px 11px;cursor:pointer;font-family:Outfit,sans-serif;'>Message</button>"
+      +"</div>"
+    +"</div>";
+  }).join("");
+}
+
+
+// ===== MESSAGERIE =====
+var curConvId = null;
+
+function getMsgs(){try{return JSON.parse(localStorage.getItem("pf_messages"))||{};}catch(e){return{};}}
+function saveMsgs(m){try{localStorage.setItem("pf_messages",JSON.stringify(m));}catch(e){}}
+
+function convId(uid1, uid2, orderId){
+  var ids = [uid1,uid2].sort().join("_");
+  return ids + "_" + orderId;
+}
+
+function msgOpen(){
+  document.getElementById("msgScreen").classList.add("open");
+  document.getElementById("msgNotif").style.display="none";
+  document.getElementById("icoMsg").style.stroke="#ff6b00";
+  document.getElementById("navMsg").classList.add("active");
+  renderConvList();
+}
+
+function msgClose(){
+  document.getElementById("msgScreen").classList.remove("open");
+  document.getElementById("icoMsg").style.stroke="rgba(255,255,255,0.28)";
+  document.getElementById("navMsg").classList.remove("active");
+}
+
+function convBack(){
+  document.getElementById("msgConv").classList.remove("open");
+}
+
+function renderConvList(){
+  var msgs = getMsgs();
+  var ords = getOrd();
+  var users = getUsers();
+  // Trouver toutes les conversations où je suis implique
+  var convs = [];
+  Object.keys(msgs).forEach(function(cid){
+    var conv = msgs[cid];
+    if(!conv.members || conv.members.indexOf(S.uid) === -1) return;
+    var otherUid = conv.members.find(function(u){return u !== S.uid;});
+    var otherUser = users[otherUid];
+    var lastMsg = conv.messages && conv.messages.length ? conv.messages[conv.messages.length-1] : null;
+    var unread = conv.messages ? conv.messages.filter(function(m){return m.from !== S.uid && !m.read;}).length : 0;
+    convs.push({cid:cid, otherUid:otherUid, otherName:otherUser?otherUser.name:"Utilisateur", item:conv.item||"Article", lastMsg:lastMsg, unread:unread});
+  });
+
+  var el = document.getElementById("convList");
+  if(!convs.length){el.innerHTML="<div class='msg-empty'>Aucun message pour le moment.<br><br>Achetez un article pour contacter le vendeur !</div>";return;}
+
+  convs.sort(function(a,b){
+    var ta = a.lastMsg ? a.lastMsg.ts : 0;
+    var tb = b.lastMsg ? b.lastMsg.ts : 0;
+    return tb - ta;
+  });
+
+  el.innerHTML = convs.map(function(c){
+    var initials = c.otherName.split(" ").map(function(w){return w[0];}).join("").toUpperCase().slice(0,2);
+    var lastTxt = c.lastMsg ? c.lastMsg.text.slice(0,40) : "Demarrer la conversation";
+    var t = c.lastMsg ? new Date(c.lastMsg.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}) : "";
+    return "<div class='conv-row' onclick='openConv(\""+c.cid+"\")'>"
+      +"<div class='conv-av'>"+initials+"</div>"
+      +"<div class='conv-info'>"
+        +"<div class='conv-name'>"+c.otherName+(c.unread?"&nbsp;<span style='color:#ff6b00;font-size:10px;'>("+c.unread+" new)</span>":"")+"</div>"
+        +"<div class='conv-item'>"+c.item+"</div>"
+        +"<div class='conv-last'>"+lastTxt+"</div>"
+      +"</div>"
+      +(t?"<div class='conv-time'>"+t+"</div>":"")
+    +"</div>";
+  }).join("");
+}
+
+function openConv(cid){
+  curConvId = cid;
+  var msgs = getMsgs();
+  var conv = msgs[cid];
+  if(!conv) return;
+  var users = getUsers();
+  var otherUid = conv.members.find(function(u){return u !== S.uid;});
+  var otherUser = users[otherUid];
+  var initials = (otherUser?otherUser.name:"?").split(" ").map(function(w){return w[0];}).join("").toUpperCase().slice(0,2);
+  document.getElementById("chatAv").textContent = initials;
+  document.getElementById("chatName").textContent = otherUser ? otherUser.name : "Utilisateur";
+  document.getElementById("chatItem").textContent = conv.item || "";
+  // Marquer comme lu
+  if(conv.messages){conv.messages.forEach(function(m){if(m.from!==S.uid)m.read=true;});}
+  saveMsgs(msgs);
+  renderChat();
+  document.getElementById("msgConv").classList.add("open");
+  setTimeout(function(){var c=document.getElementById("chatMsgs");c.scrollTop=c.scrollHeight;},80);
+}
+
+function renderChat(){
+  var msgs = getMsgs();
+  var conv = msgs[curConvId];
+  if(!conv||!conv.messages||!conv.messages.length){
+    document.getElementById("chatMsgs").innerHTML="<div class='msg-empty'>Envoyez un premier message !</div>";
+    return;
+  }
+  document.getElementById("chatMsgs").innerHTML = conv.messages.map(function(m){
+    var isMe = m.from === S.uid;
+    var t = new Date(m.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    return "<div class='bubble-wrap "+(isMe?"me":"")+"'>"
+      +"<div>"
+        +"<div class='bubble "+(isMe?"me":"them")+"'>"+m.text+"</div>"
+        +"<div class='bubble-time'>"+t+"</div>"
+      +"</div>"
+    +"</div>";
+  }).join("");
+  setTimeout(function(){var c=document.getElementById("chatMsgs");c.scrollTop=c.scrollHeight;},50);
+}
+
+function sendMsg(){
+  var inp = document.getElementById("chatInp");
+  var text = inp.value.trim();
+  if(!text || !curConvId) return;
+  var msgs = getMsgs();
+  if(!msgs[curConvId]) return;
+  msgs[curConvId].messages = msgs[curConvId].messages || [];
+  msgs[curConvId].messages.push({from:S.uid, text:text, ts:Date.now(), read:false});
+  saveMsgs(msgs);
+  inp.value = "";
+  renderChat();
+  // Notif pour l'autre
+  checkMsgNotif();
+}
+
+function checkMsgNotif(){
+  var msgs = getMsgs();
+  var hasUnread = Object.keys(msgs).some(function(cid){
+    var conv = msgs[cid];
+    return conv.members && conv.members.indexOf(S.uid)!==-1 &&
+           conv.messages && conv.messages.some(function(m){return m.from!==S.uid&&!m.read;});
+  });
+  document.getElementById("msgNotif").style.display = hasUnread ? "block" : "none";
+}
+
+function startConvAfterBuy(orderId, title, sellerUid, sellerName){
+  var cid = convId(S.uid, sellerUid, orderId);
+  var msgs = getMsgs();
+  if(!msgs[cid]){
+    msgs[cid] = {
+      members: [S.uid, sellerUid],
+      item: title,
+      messages: []
+    };
+    saveMsgs(msgs);
+  }
+  curConvId = cid;
+  var users = getUsers();
+  var seller = users[sellerUid];
+  var initials = sellerName.split(" ").map(function(w){return w[0];}).join("").toUpperCase().slice(0,2);
+  document.getElementById("chatAv").textContent = initials;
+  document.getElementById("chatName").textContent = sellerName;
+  document.getElementById("chatItem").textContent = title;
+  renderChat();
+  document.getElementById("msgConv").classList.add("open");
+  document.getElementById("msgScreen").classList.add("open");
+}
+
+
+// ===== PANIER =====
+var cart = [];
+
+function cartOpen(){
+  document.getElementById("cartScreen").classList.add("open");
+  cartRender();
+}
+function cartClose(){
+  document.getElementById("cartScreen").classList.remove("open");
+}
+function cartAdd(id){
+  var list = getLst();
+  var l = list.find(function(x){return x.id===id;});
+  if(!l||l.sold) return;
+  if(cart.find(function(x){return x.id===id;})){toast("Deja dans le panier","#ff4444");return;}
+  cart.push({id:l.id,title:l.title,price:l.price,img:l.img||null,sellerUid:l.sellerUid,sellerName:l.sellerName,sellerKey:l.sellerKey});
+  cartUpdateBadge();
+  toast(l.title+" ajoute au panier");
+}
+function cartRemove(id){
+  cart = cart.filter(function(x){return x.id!==id;});
+  cartUpdateBadge();
+  cartRender();
+}
+function cartClear(){cart=[];cartUpdateBadge();cartRender();}
+function cartUpdateBadge(){
+  var b = document.getElementById("cartBadge");
+  if(!b) return;
+  b.style.display = cart.length ? "flex" : "none";
+  b.textContent = cart.length;
+}
+function cartTotal(){return cart.reduce(function(a,x){return a+x.price;},0);}
+function cartRender(){
+  var body = document.getElementById("cartBody");
+  var totalEl = document.getElementById("cartTotal");
+  if(!cart.length){
+    body.innerHTML="<div style='padding:52px 20px;text-align:center;color:rgba(255,255,255,0.3);font-size:13px;'>Panier vide</div>";
+    if(totalEl) totalEl.textContent="0,00 EUR";
+    return;
+  }
+  body.innerHTML = cart.map(function(x){
+    var img = x.img
+      ? "<img class='cart-img' src='"+x.img+"'>"
+      : "<div class='cart-img-ph'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='rgba(255,160,80,0.4)' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='2'/></svg></div>";
+    return "<div class='cart-row'>"
+      +img
+      +"<div class='cart-info'>"
+        +"<div class='cart-title'>"+x.title+"</div>"
+        +"<div class='cart-price'>"+fS(x.price)+"</div>"
+        +"<div class='cart-seller'>@"+x.sellerKey+"</div>"
+      +"</div>"
+      +"<button class='cart-del' onclick='cartRemove(\""+x.id+"\")'>x</button>"
+    +"</div>";
+  }).join("");
+  if(totalEl) totalEl.textContent = fS(cartTotal());
+}
+function cartCheckout(){
+  if(!cart.length){toast("Panier vide","#ff4444");return;}
+  var total = cartTotal();
+  var users = getUsers();
+  var buyer = users[S.uid];
+  // Ouvrir le modal de paiement panier
+  document.getElementById("sBuySub").textContent=cart.length+" article(s) - Total : "+fS(total);
+  document.getElementById("payBalLabel").textContent="Solde disponible : "+fS(buyer.balance||0);
+  document.getElementById("payStep1").style.display="block";
+  document.getElementById("payStep2Solde").style.display="none";
+  document.getElementById("payStep2Carte").style.display="none";
+  document.getElementById("payStep2Redeem").style.display="none";
+  // Marquer qu on est en mode panier
+  window._cartMode = true;
+  document.getElementById("storBuyModal").classList.add("open");
+}
+
+function cartDoProcess(payType, redeemCode){
+  var total = cartTotal();
+  var users = getUsers();
+  var buyer = users[S.uid];
+  var now = new Date();
+  var date = now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time = now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  var list = getLst();
+  var ords = getOrd();
+  var ok = 0;
+  if(payType==="solde"){
+    if((buyer.balance||0)<total){toast("Solde insuffisant","#ff4444");return;}
+    cart.forEach(function(item){
+      var l=list.find(function(x){return x.id===item.id;});
+      if(!l||l.sold)return;
+      var ref="FS-"+Math.random().toString(36).toUpperCase().slice(2,8);
+      buyer.balance=(buyer.balance||0)-item.price;
+      buyer.history=buyer.history||[];
+      buyer.history.push({type:"sent",name:"Fire Stor",amount:item.price,note:"Achat: "+item.title,date:date,time:time,ref:ref});
+      var seller=users[item.sellerUid];
+      if(seller){seller.balance=(seller.balance||0)+item.price;seller.history=seller.history||[];seller.history.push({type:"received",name:"Fire Stor",amount:item.price,note:"Vente: "+item.title,date:date,time:time,ref:ref});}
+      l.sold=true;
+      ords.push({id:"ord"+Date.now()+"_"+ok,title:item.title,price:item.price,sellerName:item.sellerName,buyerUid:S.uid,date:date,time:time,ref:ref});
+      ok++;
+    });
+  } else if(payType==="carte"){
+    // Paiement carte - pas de debit solde acheteur
+    cart.forEach(function(item){
+      var l=list.find(function(x){return x.id===item.id;});
+      if(!l||l.sold)return;
+      var ref="FS-"+Math.random().toString(36).toUpperCase().slice(2,8);
+      buyer.history=buyer.history||[];
+      buyer.history.push({type:"sent",name:"Fire Stor (carte)",amount:item.price,note:"Achat: "+item.title,date:date,time:time,ref:ref});
+      var seller=users[item.sellerUid];
+      if(seller){seller.balance=(seller.balance||0)+item.price;seller.history=seller.history||[];seller.history.push({type:"received",name:"Fire Stor (carte)",amount:item.price,note:"Vente: "+item.title,date:date,time:time,ref:ref});}
+      l.sold=true;
+      ords.push({id:"ord"+Date.now()+"_"+ok,title:item.title,price:item.price,sellerName:item.sellerName,buyerUid:S.uid,date:date,time:time,ref:ref});
+      ok++;
+    });
+  } else if(payType==="redeem"){
+    var codes=getRedeemCodes();
+    var reste=codes[redeemCode].amount-total;
+    if(reste>0){buyer.balance=(buyer.balance||0)+reste;buyer.history=buyer.history||[];buyer.history.push({type:"received",name:"PayFire Redeem",amount:reste,note:"Reste code "+redeemCode,date:date,time:time,ref:redeemCode});}
+    buyer.history=buyer.history||[];
+    cart.forEach(function(item){
+      var l=list.find(function(x){return x.id===item.id;});
+      if(!l||l.sold)return;
+      var ref="RDM-"+Math.random().toString(36).toUpperCase().slice(2,8);
+      buyer.history.push({type:"sent",name:"Fire Stor (Redeem)",amount:item.price,note:"Achat: "+item.title,date:date,time:time,ref:ref});
+      var seller=users[item.sellerUid];
+      if(seller){seller.balance=(seller.balance||0)+item.price;seller.history=seller.history||[];seller.history.push({type:"received",name:"Fire Stor (Redeem)",amount:item.price,note:"Vente: "+item.title,date:date,time:time,ref:ref});}
+      l.sold=true;
+      ords.push({id:"ord"+Date.now()+"_"+ok,title:item.title,price:item.price,sellerName:item.sellerName,buyerUid:S.uid,date:date,time:time,ref:ref});
+      ok++;
+    });
+    codes[redeemCode].used=true;codes[redeemCode].usedBy=S.uid;codes[redeemCode].usedAt=Date.now();
+    saveRedeemCodes(codes);
+  }
+  saveUsers(users);saveLst(list);saveOrd(ords);
+  S.balance=buyer.balance;renderBal();sRefreshBal();
+  cart=[];cartUpdateBadge();window._cartMode=false;
+  payClose();cartClose();storRender();
+  toast(ok+" article(s) achete(s) pour "+fS(total));
+}
+
+// ===== VIP =====
+
+
+function getVip(uid){
+  var users = getUsers();
+  var u = users[uid];
+  return u ? (u.vip||null) : null;
+}
+
+function vipOpen(){
+  document.getElementById("vipScreen").classList.add("open");
+  vipRender();
+}
+function vipClose(){
+  document.getElementById("vipScreen").classList.remove("open");
+}
+function vipRender(){
+  var vip = getVip(S.uid);
+  var info = document.getElementById("vipCurrentInfo");
+  // Update buttons
+  ["normal","plus","pro"].forEach(function(p){
+    var btn = document.getElementById("vipBtn"+p.charAt(0).toUpperCase()+p.slice(1));
+    var card = document.getElementById("vipCard"+p.charAt(0).toUpperCase()+p.slice(1));
+    card.classList.remove("active-plan");
+    if(vip && vip.status==="active" && vip.plan===p){
+      btn.textContent="Abonnement actif - Resilier";
+      btn.className="vip-btn cancel";
+      btn.onclick=function(){vipCancel();};
+      card.classList.add("active-plan");
+      var badge=card.querySelector(".vip-active-badge");
+      if(!badge){badge=document.createElement("div");badge.className="vip-active-badge "+p;card.appendChild(badge);}
+      badge.textContent="ACTIF";
+    } else {
+      var prices={normal:"24,99",plus:"49,99",pro:"79,99"};
+      btn.textContent="S abonner pour "+prices[p]+" EUR/mois";
+      btn.className="vip-btn "+p;
+      btn.onclick=(function(pp){return function(){vipSubscribe(pp);};})(p);
+      var badge2=card.querySelector(".vip-active-badge");
+      if(badge2)badge2.remove();
+    }
+  });
+  if(vip && vip.status==="active"){
+    var nextDate = new Date(vip.nextRenewal);
+    var nd = nextDate.toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"});
+    info.innerHTML="<div class='vip-current-info'><div style='display:flex;align-items:center;justify-content:space-between;'><div><div style='font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:3px;'>Abonnement actif</div><div style='font-size:15px;font-weight:800;'>"+VIP_SYMS[vip.plan]+" "+VIP_NAMES[vip.plan]+"</div></div><div style='font-size:11px;color:rgba(255,255,255,0.35);text-align:right;font-family:JetBrains Mono,monospace;'>Renouvellement<br>"+nd+"</div></div></div>";
+  } else {
+    info.innerHTML="";
+  }
+  // Update status label in profile
+  var lbl=document.getElementById("vipStatusLabel");
+  var miniSym=document.getElementById("vipMiniSym");
+  if(lbl){
+    if(vip&&vip.status==="active"){
+      lbl.textContent=VIP_SYMS[vip.plan]+" "+VIP_NAMES[vip.plan]+" actif";
+      if(miniSym){miniSym.textContent=VIP_SYMS[vip.plan];miniSym.style.color=VIP_COLORS[vip.plan];}
+    } else {
+      lbl.textContent="Aucun abonnement actif";
+      if(miniSym){miniSym.textContent="★";miniSym.style.color="rgba(255,180,0,0.4)";}
+    }
+  }
+}
+function vipSubscribe(plan){
+  var users=getUsers();var u=users[S.uid];
+  var price=VIP_PRICES[plan];
+  if((u.balance||0)<price){toast("Solde insuffisant pour l abonnement","#ff4444");return;}
+  // Debiter
+  u.balance=(u.balance||0)-price;
+  u.history=u.history||[];
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  u.history.push({type:"sent",name:"PayFire VIP",amount:price,note:"Abonnement "+VIP_NAMES[plan],date:date,time:time,ref:"VIP-"+Math.random().toString(36).toUpperCase().slice(2,6)});
+  // Calculer prochaine date
+  var next=new Date();next.setMonth(next.getMonth()+1);
+  u.vip={plan:plan,status:"active",startDate:Date.now(),nextRenewal:next.getTime(),price:price};
+  saveUsers(users);S.balance=u.balance;renderBal();
+  vipRender();
+  toast(VIP_SYMS[plan]+" "+VIP_NAMES[plan]+" active !");
+}
+function vipCancel(){
+  var users=getUsers();var u=users[S.uid];
+  if(!u.vip) return;
+  u.vip.status="cancelled";
+  saveUsers(users);
+  vipRender();
+  toast("Abonnement resilie","#ff4444");
+}
+function vipCheckRenewal(){
+  // Verifier si renouvellement du a la connexion
+  if(!S.uid) return;
+  var users=getUsers();var u=users[S.uid];
+  if(!u.vip||u.vip.status!=="active") return;
+  var now=Date.now();
+  if(now < u.vip.nextRenewal) return;
+  // Renouveler
+  var price=u.vip.price;
+  if((u.balance||0)>=price){
+    u.balance=(u.balance||0)-price;
+    u.history=u.history||[];
+    var d=new Date();
+    var date=d.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+    var time=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    u.history.push({type:"sent",name:"PayFire VIP",amount:price,note:"Renouvellement "+VIP_NAMES[u.vip.plan],date:date,time:time,ref:"VIP-"+Math.random().toString(36).toUpperCase().slice(2,6)});
+    var next=new Date(u.vip.nextRenewal);next.setMonth(next.getMonth()+1);
+    u.vip.nextRenewal=next.getTime();
+    saveUsers(users);S.balance=u.balance;
+    toast(VIP_SYMS[u.vip.plan]+" Abonnement renouvele");
+  } else {
+    // Solde insuffisant - arret
+    u.vip.status="expired";
+    saveUsers(users);
+    toast("Abonnement VIP expire - solde insuffisant","#ff4444");
+  }
+}
+
+
+// ===== LIMITED =====
+var adminSelLimited = null;
+
+function getLimited(){try{return JSON.parse(localStorage.getItem("fs_limited"))||[];}catch(e){return[];}}
+function saveLimited(l){try{localStorage.setItem("fs_limited",JSON.stringify(l));}catch(e){}}
+
+function adminSearchLimited(){
+  var q = document.getElementById("limitedSearch").value.toLowerCase();
+  var res = document.getElementById("limitedResults");
+  if(q.length < 1){res.innerHTML="";return;}
+  var list = getLst().filter(function(l){return !l.sold && (l.title.toLowerCase().includes(q)||l.id.toLowerCase().includes(q));});
+  if(!list.length){res.innerHTML="<div style='font-size:12px;color:rgba(255,255,255,0.35);padding:6px;'>Aucun article</div>";return;}
+  res.innerHTML = list.slice(0,6).map(function(l){
+    var img = l.img ? "<img style='width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;' src='"+l.img+"'>" : "<div style='width:36px;height:36px;border-radius:8px;background:rgba(255,107,0,0.1);flex-shrink:0;display:flex;align-items:center;justify-content:center;'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,160,80,0.5)' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='2'/></svg></div>";
+    return "<div style='display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;cursor:pointer;' onclick='adminPickLimited(\""+l.id+"\")'>"
+      +img
+      +"<div style='flex:1;min-width:0;'><div style='font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>"+l.title+"</div><div style='font-size:11px;color:#ff6b00;font-family:JetBrains Mono,monospace;'>"+fS(l.price)+"</div></div>"
+      +"<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='2'><polyline points='9 18 15 12 9 6'/></svg>"
+    +"</div>";
+  }).join("");
+}
+
+function adminPickLimited(id){
+  var l = getLst().find(function(x){return x.id===id;});
+  if(!l) return;
+  adminSelLimited = l;
+  document.getElementById("limitedSearch").value = l.title;
+  document.getElementById("limitedResults").innerHTML = "";
+  var sel = document.getElementById("limitedSelected");
+  sel.style.display = "block";
+  sel.innerHTML = "<div style='display:flex;align-items:center;gap:8px;'>"
+    +(l.img?"<img style='width:38px;height:38px;border-radius:8px;object-fit:cover;' src='"+l.img+"'>":"")
+    +"<div><div style='font-size:13px;font-weight:700;'>"+l.title+"</div><div style='font-size:12px;color:#ff6b00;font-family:JetBrains Mono,monospace;'>"+fS(l.price)+"</div></div>"
+    +"<div style='margin-left:auto;font-size:11px;color:rgba(255,255,255,0.35);'>Selectionne</div>"
+  +"</div>";
+}
+
+function adminPinLimited(){
+  if(!adminSelLimited){toast("Selectionne un article d abord","#ff4444");return;}
+  var dur = parseInt(document.getElementById("limitedDuration").value);
+  var label = document.getElementById("limitedLabel").value.trim() || "LIMITED";
+  var limited = getLimited();
+  // Retirer si deja epingle
+  limited = limited.filter(function(x){return x.listingId !== adminSelLimited.id;});
+  limited.unshift({
+    listingId: adminSelLimited.id,
+    title: adminSelLimited.title,
+    price: adminSelLimited.price,
+    img: adminSelLimited.img||null,
+    sellerName: adminSelLimited.sellerName,
+    sellerUid: adminSelLimited.sellerUid,
+    label: label,
+    pinnedAt: Date.now(),
+    expiresAt: Date.now() + (dur * 1000)
+  });
+  saveLimited(limited);
+  adminSelLimited = null;
+  document.getElementById("limitedSearch").value = "";
+  document.getElementById("limitedSelected").style.display = "none";
+  adminRenderLimited();
+  toast(label+" epingle pendant "+(dur/3600<1?(dur/60)+" min":(dur/3600)+" h"));
+}
+
+function adminUnpin(id){
+  saveLimited(getLimited().filter(function(x){return x.listingId!==id;}));
+  adminRenderLimited();
+  toast("Article desepingle","#ff4444");
+}
+
+function adminRenderLimited(){
+  var list = getLimited();
+  var el = document.getElementById("adminLimitedList");
+  if(!el) return;
+  // Nettoyer expires
+  var now = Date.now();
+  list = list.filter(function(x){return x.expiresAt > now;});
+  saveLimited(list);
+  if(!list.length){el.innerHTML="<div class='empty'>Aucun article epingle</div>";return;}
+  el.innerHTML = list.map(function(x){
+    var rem = x.expiresAt - now;
+    var h = Math.floor(rem/3600000);
+    var m = Math.floor((rem%3600000)/60000);
+    var timeStr = h>0 ? h+"h "+m+"min" : m+"min";
+    return "<div class='adm-limited-row'>"
+      +(x.img?"<img class='adm-limited-img' src='"+x.img+"'>":"<div class='adm-limited-img'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,160,80,0.4)' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='2'/></svg></div>")
+      +"<div style='flex:1;min-width:0;'>"
+        +"<div style='font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>"+x.title+"</div>"
+        +"<div style='font-size:10px;color:#ff6b00;font-family:JetBrains Mono,monospace;'>"+x.label+" - expire dans "+timeStr+"</div>"
+      +"</div>"
+      +"<button class='abtn abtn-red' style='font-size:11px;padding:5px 9px;' onclick='adminUnpin(\""+x.listingId+"\")'>Retirer</button>"
+    +"</div>";
+  }).join("");
+}
+
+function getLimitedActive(){
+  var now = Date.now();
+  return getLimited().filter(function(x){return x.expiresAt > now;});
+}
+
+function limitedCountdown(expiresAt){
+  var rem = expiresAt - Date.now();
+  if(rem <= 0) return "Expire";
+  var h = Math.floor(rem/3600000);
+  var m = Math.floor((rem%3600000)/60000);
+  var s = Math.floor((rem%60000)/1000);
+  if(h>0) return h+"h "+m+"m";
+  if(m>0) return m+"m "+s+"s";
+  return s+"s";
+}
+
+
+// ===== CODE DE CARTE =====
+function getCardCodes(){try{return JSON.parse(localStorage.getItem("pf_cards"))||{};}catch(e){return{};}}
+function saveCardCodes(c){try{localStorage.setItem("pf_cards",JSON.stringify(c));}catch(e){}}
+
+function genCardCode(uid){
+  // Code unique 8 chiffres par user
+  var codes = getCardCodes();
+  if(codes[uid]) return codes[uid];
+  var code = "";
+  for(var i=0;i<8;i++) code += Math.floor(Math.random()*10);
+  codes[uid] = code;
+  saveCardCodes(codes);
+  return code;
+}
+
+function showCardCodeModal(){
+  document.getElementById("cardPassInp").value="";
+  document.getElementById("cardCodeErr2").style.display="none";
+  document.getElementById("cardCodeDisplay").style.display="none";
+  document.getElementById("cardToggleBtn").style.display="none";
+  var users=getUsers();var u=users[S.uid];
+  var disabled=u&&u.cardDisabled;
+  document.getElementById("cardStatusBanner").style.display=disabled?"block":"none";
+  var rowDesc=document.getElementById("cardRowDesc");
+  if(rowDesc)rowDesc.textContent=disabled?"Carte desactivee":"Protege par mot de passe";
+  document.getElementById("cardCodeModal").style.display="flex";
+}
+
+function revealCardCode(){
+  var pass = document.getElementById("cardPassInp").value;
+  var users = getUsers();
+  var u = users[S.uid];
+  if(!u){return;}
+  hashPass(pass).then(function(hash){
+    if(hash === u.passHash){
+      var code = genCardCode(S.uid);
+      document.getElementById("cardCodeValue").textContent = code.slice(0,4)+" "+code.slice(4,8);
+      document.getElementById("cardCodeDisplay").style.display="block";
+      document.getElementById("cardCodeErr2").style.display="none";
+      // Afficher bouton desactiver/activer
+      var disabled = u.cardDisabled || false;
+      var toggleBtn = document.getElementById("cardToggleBtn");
+      toggleBtn.style.display="block";
+      toggleBtn.textContent = disabled ? "Reactiver ma carte" : "Desactiver ma carte";
+      toggleBtn.style.background = disabled ? "rgba(0,230,118,0.07)" : "rgba(255,68,68,0.07)";
+      toggleBtn.style.borderColor = disabled ? "rgba(0,230,118,0.25)" : "rgba(255,68,68,0.25)";
+      toggleBtn.style.color = disabled ? "#00e676" : "#ff6b6b";
+    } else {
+      document.getElementById("cardCodeErr2").style.display="block";
+    }
+  });
+}
+function toggleCard(){
+  var users = getUsers();
+  var u = users[S.uid];
+  u.cardDisabled = !u.cardDisabled;
+  saveUsers(users);
+  var disabled = u.cardDisabled;
+  var toggleBtn = document.getElementById("cardToggleBtn");
+  toggleBtn.textContent = disabled ? "Reactiver ma carte" : "Desactiver ma carte";
+  toggleBtn.style.background = disabled ? "rgba(0,230,118,0.07)" : "rgba(255,68,68,0.07)";
+  toggleBtn.style.borderColor = disabled ? "rgba(0,230,118,0.25)" : "rgba(255,68,68,0.25)";
+  toggleBtn.style.color = disabled ? "#00e676" : "#ff6b6b";
+  var banner = document.getElementById("cardStatusBanner");
+  banner.style.display = disabled ? "block" : "none";
+  var rowDesc = document.getElementById("cardRowDesc");
+  if(rowDesc) rowDesc.textContent = disabled ? "Carte desactivee" : "Protege par mot de passe";
+  toast(disabled ? "Carte desactivee" : "Carte reactivee", disabled ? "#ff4444" : "#00e676");
+}
+
+// ===== MODAL PAIEMENT =====
+var payMode = null; // 'solde' ou 'carte'
+var cardCodeTyped = "";
+
+function payClose(){
+  document.getElementById("storBuyModal").classList.remove("open");
+  document.getElementById("payStep2Redeem").style.display="none";
+  cardCodeTyped="";
+  window._cartMode=false;
+}
+function payBack(){
+  document.getElementById("payStep2Solde").style.display="none";
+  document.getElementById("payStep2Carte").style.display="none";
+  document.getElementById("payStep2Redeem").style.display="none";
+  document.getElementById("payStep1").style.display="block";
+  cardCodeTyped="";
+  document.getElementById("cardCodeErr").style.display="none";
+}
+function payChooseSolde(){
+  var users=getUsers();var buyer=users[S.uid];
+  if(window._cartMode){
+    var total=cartTotal();
+    var hasSolde=(buyer.balance||0)>=total;
+    var infoEl=document.getElementById("payConfirmInfo");
+    infoEl.innerHTML="<div style='display:flex;justify-content:space-between;margin-bottom:10px;'><div style='font-size:13px;color:rgba(255,255,255,0.5);'>Articles</div><div style='font-size:13px;font-weight:700;'>"+cart.length+" article(s)</div></div>"
+      +"<div style='display:flex;justify-content:space-between;margin-bottom:10px;'><div style='font-size:13px;color:rgba(255,255,255,0.5);'>Total</div><div style='font-size:14px;font-weight:800;color:#ff6b00;font-family:JetBrains Mono,monospace;'>"+fS(total)+"</div></div>"
+      +"<div style='display:flex;justify-content:space-between;'><div style='font-size:13px;color:rgba(255,255,255,0.5);'>Solde apres achat</div><div style='font-size:13px;font-weight:700;color:"+(hasSolde?"#00e676":"#ff4444")+";'>"+fS((buyer.balance||0)-total)+"</div></div>"
+      +(hasSolde?"":"<div style='margin-top:12px;padding:10px;background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.2);border-radius:10px;font-size:12px;color:#ff6b6b;text-align:center;'>Solde insuffisant.</div>");
+    document.querySelector("#payStep2Solde .det-buy-btn").disabled=!hasSolde;
+    document.querySelector("#payStep2Solde .det-buy-btn").style.opacity=hasSolde?"1":"0.4";
+    document.getElementById("payStep1").style.display="none";
+    document.getElementById("payStep2Solde").style.display="block";
+    return;
+  }
+  var list=getLst();var l=list.find(function(x){return x.id===sDetId;});
+  if(!l)return;
+  var hasSolde = (buyer.balance||0) >= l.price;
+  var infoEl = document.getElementById("payConfirmInfo");
+  infoEl.innerHTML = "<div style='display:flex;justify-content:space-between;margin-bottom:10px;'>"
+    +"<div style='font-size:13px;color:rgba(255,255,255,0.5);'>Article</div>"
+    +"<div style='font-size:13px;font-weight:700;'>"+l.title+"</div>"
+    +"</div>"
+    +"<div style='display:flex;justify-content:space-between;margin-bottom:10px;'>"
+    +"<div style='font-size:13px;color:rgba(255,255,255,0.5);'>Prix</div>"
+    +"<div style='font-size:14px;font-weight:800;color:#ff6b00;font-family:JetBrains Mono,monospace;'>"+fS(l.price)+"</div>"
+    +"</div>"
+    +"<div style='display:flex;justify-content:space-between;'>"
+    +"<div style='font-size:13px;color:rgba(255,255,255,0.5);'>Solde apres achat</div>"
+    +"<div style='font-size:13px;font-weight:700;color:"+(hasSolde?"#00e676":"#ff4444")+";'>"+fS((buyer.balance||0)-l.price)+"</div>"
+    +"</div>";
+  if(!hasSolde){
+    infoEl.innerHTML += "<div style='margin-top:12px;padding:10px;background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.2);border-radius:10px;font-size:12px;color:#ff6b6b;text-align:center;'>Solde insuffisant. Utilisez une carte ou rechargez votre compte.</div>";
+    document.querySelector("#payStep2Solde .det-buy-btn").disabled=true;
+    document.querySelector("#payStep2Solde .det-buy-btn").style.opacity="0.4";
+  } else {
+    document.querySelector("#payStep2Solde .det-buy-btn").disabled=false;
+    document.querySelector("#payStep2Solde .det-buy-btn").style.opacity="1";
+  }
+  payMode="solde";
+  document.getElementById("payStep1").style.display="none";
+  document.getElementById("payStep2Solde").style.display="block";
+}
+function payChooseCarte(){
+  payMode="carte";
+  cardCodeTyped="";
+  renderCardBoxes();
+  document.getElementById("cardCodeErr").style.display="none";
+  document.getElementById("payStep1").style.display="none";
+  document.getElementById("payStep2Carte").style.display="block";
+  // Focus input invisible
+  setTimeout(function(){document.getElementById("cardCodeInp").focus();},100);
+}
+function renderCardBoxes(){
+  var el = document.getElementById("cardCodeBoxes");
+  var boxes = "";
+  for(var i=0;i<8;i++){
+    var ch = cardCodeTyped[i]||"";
+    boxes += "<div class='card-num-block"+(ch?" filled":"")+"'>"+(ch?"•":"")+"</div>";
+  }
+  el.innerHTML=boxes;
+  // Rendre cliquable pour focus
+  el.onclick=function(){document.getElementById("cardCodeInp").focus();};
+}
+function cardCodeInput(val){
+  val = val.replace(/\D/g,"");
+  cardCodeTyped = val.slice(0,8);
+  document.getElementById("cardCodeInp").value = cardCodeTyped;
+  renderCardBoxes();
+}
+function payWithCarte(){
+  if(cardCodeTyped.length<8){toast("Entrez les 8 chiffres","#ff4444");return;}
+  // Verifier si ce code existe pour n importe quel user
+  var codes=getCardCodes();
+  var codeExists=Object.values(codes).indexOf(cardCodeTyped)!==-1;
+  if(!codeExists){document.getElementById("cardCodeErr").style.display="block";return;}
+  // Verifier que la carte du proprietaire n est pas desactivee
+  var users2=getUsers();
+  var cardOwnerUid=Object.keys(codes).find(function(uid){return codes[uid]===cardCodeTyped;});
+  if(cardOwnerUid){var owner=users2[cardOwnerUid];if(owner&&owner.cardDisabled){toast("Cette carte est desactivee","#ff4444");return;}}
+  document.getElementById("cardCodeErr").style.display="none";
+  // Proceder a l achat (meme logique que solde mais sans debit du solde)
+  sConfirmBuyWithCard();
+}
+function sConfirmBuyWithCard(){
+  if(window._cartMode){cartDoProcess("carte");return;}
+  var list=getLst();var l=list.find(function(x){return x.id===sDetId;});
+  if(!l||l.sold){toast("Deja vendu","#ff4444");payClose();return;}
+  var users=getUsers();var seller=users[l.sellerUid];
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  var ref="FS-"+Math.random().toString(36).toUpperCase().slice(2,8);
+  // Crediter vendeur seulement (l acheteur paie par carte externe)
+  if(seller){seller.balance=(seller.balance||0)+l.price;seller.history=seller.history||[];seller.history.push({type:"received",name:"Fire Stor (carte)",amount:l.price,note:"Vente: "+l.title,date:date,time:time,ref:ref});}
+  var buyer=users[S.uid];
+  buyer.history=buyer.history||[];
+  buyer.history.push({type:"sent",name:"Fire Stor (carte)",amount:l.price,note:"Achat: "+l.title,date:date,time:time,ref:ref});
+  saveUsers(users);
+  l.sold=true;saveLst(list);
+  var ords=getOrd();ords.push({id:"ord"+Date.now(),title:l.title,price:l.price,sellerName:l.sellerName,buyerUid:S.uid,date:date,time:time,ref:ref});saveOrd(ords);
+  payClose();storCloseDetail();storRender();sRefreshBal();
+  toast("Achat confirme par carte !");
+}
+
+
+// ===== OFFRES =====
+function getOffers(){try{return JSON.parse(localStorage.getItem("pf_offers"))||[];}catch(e){return[];}}
+function saveOffers(o){try{localStorage.setItem("pf_offers",JSON.stringify(o));}catch(e){}}
+
+var oTabActive = 0;
+
+function openOffer(){
+  var list=getLst();var l=list.find(function(x){return x.id===sDetId;});
+  if(!l)return;
+  document.getElementById("offerArticleInfo").textContent=l.title+" - Prix actuel : "+fS(l.price);
+  document.getElementById("offerHintTxt").textContent="Prix vendeur : "+fS(l.price)+" — proposez moins";
+  document.getElementById("offerPriceInp").value="";
+  document.getElementById("offerModal").classList.add("open");
+}
+function offerClose(){document.getElementById("offerModal").classList.remove("open");}
+
+function submitOffer(){
+  var list=getLst();var l=list.find(function(x){return x.id===sDetId;});
+  if(!l)return;
+  var price=parseFloat(document.getElementById("offerPriceInp").value);
+  if(!price||price<=0){toast("Entre un prix valide","#ff4444");return;}
+  if(price>=l.price){toast("L offre doit etre inferieure au prix","#ff4444");return;}
+  var users=getUsers();var buyer=users[S.uid];
+  var offers=getOffers();
+  // Verifier pas deja une offre en cours
+  var existing=offers.find(function(o){return o.listingId===l.id&&o.buyerUid===S.uid&&o.status==="pending";});
+  if(existing){toast("Tu as deja une offre en cours sur cet article","#ff4444");return;}
+  var now=new Date();
+  offers.push({
+    id:"off"+Date.now(),
+    listingId:l.id,
+    listingTitle:l.title,
+    listingImg:l.img||null,
+    originalPrice:l.price,
+    offerPrice:price,
+    buyerUid:S.uid,
+    buyerName:S.name,
+    sellerUid:l.sellerUid,
+    sellerName:l.sellerName,
+    status:"pending",
+    date:now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}),
+    time:now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),
+    ts:Date.now()
+  });
+  saveOffers(offers);
+  offerClose();
+  checkOffersNotif();
+  toast("Offre envoyee au vendeur !");
+}
+
+function openOffersScreen(){
+  document.getElementById("offersScreen").style.display="flex";
+  oTab(0);
+}
+function oTab(n){
+  oTabActive=n;
+  document.getElementById("oTabRec").classList.toggle("active",n===0);
+  document.getElementById("oTabSent").classList.toggle("active",n===1);
+  renderOffers();
+}
+function renderOffers(){
+  var offers=getOffers();
+  var el=document.getElementById("offersContent");
+  var list;
+  if(oTabActive===0){
+    // Recues = je suis vendeur
+    list=offers.filter(function(o){return o.sellerUid===S.uid;}).reverse();
+    if(!list.length){el.innerHTML="<div class='stor-empty'>Aucune offre recue</div>";return;}
+    el.innerHTML=list.map(function(o){
+      var statusCls=o.status==="pending"?"pending":o.status==="accepted"?"accepted":"refused";
+      var statusLbl=o.status==="pending"?"EN ATTENTE":o.status==="accepted"?"ACCEPTEE":"REFUSEE";
+      var actions=o.status==="pending"
+        ?"<div class='offer-actions'>"
+          +"<button class='offer-accept' onclick='acceptOffer(\""+o.id+"\")'>Accepter "+fS(o.offerPrice)+"</button>"
+          +"<button class='offer-refuse' onclick='refuseOffer(\""+o.id+"\")'>Refuser</button>"
+        +"</div>":""
+      return "<div class='offer-notif'>"
+        +"<div class='offer-notif-header'>"
+          +"<div style='display:flex;align-items:center;gap:7px;'>"
+            +(o.status==="pending"?"<div class='offer-notif-dot'></div>":"")
+            +"<div style='font-size:12px;color:rgba(255,255,255,0.45);'>"+o.buyerName+"</div>"
+          +"</div>"
+          +"<div class='offer-notif-tag "+statusCls+"'>"+statusLbl+"</div>"
+        +"</div>"
+        +"<div class='offer-notif-title'>"+o.listingTitle+"</div>"
+        +"<div class='offer-notif-sub'>Prix demande : "+fS(o.originalPrice)+" → Offre : <span style='color:#ffb300;font-weight:800;'>"+fS(o.offerPrice)+"</span></div>"
+        +"<div style='font-size:11px;color:rgba(255,255,255,0.25);font-family:JetBrains Mono,monospace;margin-top:4px;'>"+o.date+" a "+o.time+"</div>"
+        +actions
+      +"</div>";
+    }).join("");
+  } else {
+    // Envoyees = je suis acheteur
+    list=offers.filter(function(o){return o.buyerUid===S.uid;}).reverse();
+    if(!list.length){el.innerHTML="<div class='stor-empty'>Aucune offre envoyee</div>";return;}
+    el.innerHTML=list.map(function(o){
+      var statusCls=o.status==="pending"?"pending":o.status==="accepted"?"accepted":"refused";
+      var statusLbl=o.status==="pending"?"EN ATTENTE":o.status==="accepted"?"ACCEPTEE":"REFUSEE";
+      var msg=o.status==="accepted"
+        ?"<div style='background:rgba(0,230,118,0.07);border:1px solid rgba(0,230,118,0.18);border-radius:10px;padding:9px 12px;margin-top:9px;font-size:12px;color:#00e676;'>Offre acceptee ! L article est maintenant a toi.</div>":
+        o.status==="refused"
+        ?"<div style='background:rgba(255,68,68,0.07);border:1px solid rgba(255,68,68,0.18);border-radius:10px;padding:9px 12px;margin-top:9px;font-size:12px;color:#ff6b6b;'>Offre refusee par le vendeur.</div>":"";
+      return "<div class='offer-notif'>"
+        +"<div class='offer-notif-header'>"
+          +"<div style='font-size:12px;color:rgba(255,255,255,0.45);'>"+o.sellerName+"</div>"
+          +"<div class='offer-notif-tag "+statusCls+"'>"+statusLbl+"</div>"
+        +"</div>"
+        +"<div class='offer-notif-title'>"+o.listingTitle+"</div>"
+        +"<div class='offer-notif-sub'>Prix initial : "+fS(o.originalPrice)+" → Ton offre : <span style='color:#ffb300;font-weight:800;'>"+fS(o.offerPrice)+"</span></div>"
+        +"<div style='font-size:11px;color:rgba(255,255,255,0.25);font-family:JetBrains Mono,monospace;margin-top:4px;'>"+o.date+" a "+o.time+"</div>"
+        +msg
+      +"</div>";
+    }).join("");
+  }
+}
+
+function acceptOffer(offerId){
+  var offers=getOffers();
+  var o=offers.find(function(x){return x.id===offerId;});
+  if(!o||o.status!=="pending")return;
+  // Debiter acheteur, crediter vendeur
+  var users=getUsers();
+  var buyer=users[o.buyerUid];
+  var seller=users[o.sellerUid];
+  if(!buyer||(buyer.balance||0)<o.offerPrice){toast("L acheteur n a pas assez de solde","#ff4444");return;}
+  var list=getLst();var l=list.find(function(x){return x.id===o.listingId;});
+  if(!l||l.sold){toast("Article deja vendu","#ff4444");return;}
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  var ref="OF-"+Math.random().toString(36).toUpperCase().slice(2,8);
+  buyer.balance=(buyer.balance||0)-o.offerPrice;
+  buyer.history=buyer.history||[];
+  buyer.history.push({type:"sent",name:"Fire Stor (offre)",amount:o.offerPrice,note:"Achat: "+o.listingTitle,date:date,time:time,ref:ref});
+  if(seller){seller.balance=(seller.balance||0)+o.offerPrice;seller.history=seller.history||[];seller.history.push({type:"received",name:"Fire Stor (offre)",amount:o.offerPrice,note:"Vente: "+o.listingTitle+" (offre acceptee)",date:date,time:time,ref:ref});}
+  saveUsers(users);
+  l.sold=true;saveLst(list);
+  var ords=getOrd();ords.push({id:"ord"+Date.now(),title:o.listingTitle,price:o.offerPrice,sellerName:o.sellerName,buyerUid:o.buyerUid,date:date,time:time,ref:ref});saveOrd(ords);
+  o.status="accepted";
+  // Refuser toutes autres offres sur cet article
+  offers.forEach(function(x){if(x.listingId===o.listingId&&x.id!==offerId)x.status="refused";});
+  saveOffers(offers);
+  renderOffers();sRefreshBal();renderBal();
+  checkOffersNotif();
+  toast("Offre acceptee ! Vente conclue a "+fS(o.offerPrice));
+}
+
+function refuseOffer(offerId){
+  var offers=getOffers();
+  var o=offers.find(function(x){return x.id===offerId;});
+  if(!o)return;
+  o.status="refused";
+  saveOffers(offers);
+  renderOffers();
+  checkOffersNotif();
+  toast("Offre refusee","#ff4444");
+}
+
+function checkOffersNotif(){
+  var offers=getOffers();
+  // Offres recues en attente (je suis vendeur)
+  var pending=offers.filter(function(o){return o.sellerUid===S.uid&&o.status==="pending";}).length;
+  // Offres envoyees avec reponse non vue
+  var answered=offers.filter(function(o){return o.buyerUid===S.uid&&o.status!=="pending";}).length;
+  var total=pending+answered;
+  var badge=document.getElementById("offersBadge");
+  var rowArr=document.getElementById("offersRowArr");
+  var rowDesc=document.getElementById("offersRowDesc");
+  if(badge){badge.style.display=total?"inline":"none";badge.textContent=total;}
+  if(rowDesc&&pending>0)rowDesc.textContent=pending+" offre(s) en attente de reponse";
+  else if(rowDesc)rowDesc.textContent="Offres envoyees et recues";
+}
+
+
+// ===== PAYFIRE REDEEM =====
+var redeemSelAmt = 0;
+
+function getRedeemCodes(){try{return JSON.parse(localStorage.getItem("pf_redeem"))||{};}catch(e){return{};}}
+function saveRedeemCodes(c){try{localStorage.setItem("pf_redeem",JSON.stringify(c));}catch(e){}}
+
+function redeemOpen(){
+  document.getElementById("redeemScreen").classList.add("open");
+  redeemSelAmt=0;
+  document.getElementById("redeemCustomAmt").value="";
+  document.getElementById("redeemGenResult").style.display="none";
+  document.getElementById("redeemBalWarn").style.display="none";
+  document.querySelectorAll(".redeem-amt-btn").forEach(function(b){b.classList.remove("active");});
+  redeemRenderMyCodes();
+}
+function redeemClose(){document.getElementById("redeemScreen").classList.remove("open");}
+
+function redeemPickAmt(amt, el){
+  redeemSelAmt=amt;
+  document.getElementById("redeemCustomAmt").value="";
+  document.querySelectorAll(".redeem-amt-btn").forEach(function(b){b.classList.remove("active");});
+  el.classList.add("active");
+  redeemCheckBal();
+}
+function redeemCustomInput(){
+  redeemSelAmt=0;
+  document.querySelectorAll(".redeem-amt-btn").forEach(function(b){b.classList.remove("active");});
+  redeemCheckBal();
+}
+function redeemCheckBal(){
+  var amt = redeemSelAmt || parseFloat(document.getElementById("redeemCustomAmt").value)||0;
+  var u = getUsers()[S.uid];
+  var warn = document.getElementById("redeemBalWarn");
+  if(amt>0 && (u.balance||0)<amt) warn.style.display="block";
+  else warn.style.display="none";
+}
+function redeemGenerate(){
+  var amt = redeemSelAmt || parseFloat(document.getElementById("redeemCustomAmt").value)||0;
+  if(!amt||amt<=0){toast("Entre un montant valide","#ff4444");return;}
+  var users=getUsers();var u=users[S.uid];
+  if((u.balance||0)<amt){toast("Solde insuffisant","#ff4444");return;}
+  // Generer code unique PFR-XXXX-XXXX
+  var codes=getRedeemCodes();
+  var code,tries=0;
+  do{
+    var p1=Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4).padEnd(4,"0");
+    var p2=Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4).padEnd(4,"0");
+    code="PFR-"+p1+"-"+p2;
+    tries++;
+  }while(codes[code]&&tries<20);
+  // Debiter le createur
+  u.balance=(u.balance||0)-amt;
+  u.history=u.history||[];
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  u.history.push({type:"sent",name:"PayFire Redeem",amount:amt,note:"Creation code "+code,date:date,time:time,ref:code});
+  saveUsers(users);S.balance=u.balance;renderBal();
+  // Sauvegarder le code
+  codes[code]={amount:amt,creatorUid:S.uid,createdAt:Date.now(),used:false,usedBy:null,usedAt:null};
+  saveRedeemCodes(codes);
+  // Afficher
+  document.getElementById("redeemGenCode").textContent=code;
+  document.getElementById("redeemGenAmt").textContent=fS(amt);
+  document.getElementById("redeemGenResult").style.display="block";
+  document.getElementById("redeemBalWarn").style.display="none";
+  document.querySelectorAll(".redeem-amt-btn").forEach(function(b){b.classList.remove("active");});
+  document.getElementById("redeemCustomAmt").value="";
+  redeemSelAmt=0;
+  redeemRenderMyCodes();
+  toast("Code "+code+" cree !");
+}
+function redeemCopyCode(){
+  var code=document.getElementById("redeemGenCode").textContent;
+  // Methode 1: clipboard API
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(code).then(function(){toast("Code copie !");}).catch(function(){redeemCopyFallback(code);});
+  } else {
+    redeemCopyFallback(code);
+  }
+}
+function redeemCopyFallback(code){
+  // Methode 2: textarea trick (marche sur mobile aussi)
+  var ta=document.createElement("textarea");
+  ta.value=code;
+  ta.style.position="fixed";ta.style.top="0";ta.style.left="0";ta.style.opacity="0";
+  document.body.appendChild(ta);
+  ta.focus();ta.select();
+  try{document.execCommand("copy");toast("Code copie !");}
+  catch(e){toast("Code : "+code);}
+  document.body.removeChild(ta);
+}
+function redeemRenderMyCodes(){
+  var codes=getRedeemCodes();
+  var el=document.getElementById("redeemMyList");
+  var mine=Object.keys(codes).filter(function(c){return codes[c].creatorUid===S.uid;}).reverse();
+  if(!mine.length){el.innerHTML="<div style='font-size:13px;color:rgba(255,255,255,0.3);text-align:center;padding:16px 0;'>Aucun code pour le moment</div>";return;}
+  el.innerHTML=mine.map(function(c){
+    var d=codes[c];
+    return "<div class='redeem-item'>"
+      +"<div>"
+        +"<div class='redeem-item-code'>"+c+"</div>"
+        +"<div class='redeem-item-info'>"+(d.used?"Utilise":"Disponible")+"</div>"
+      +"</div>"
+      +"<div style='text-align:right;'>"
+        +"<div class='redeem-item-amt'>"+fS(d.amount)+"</div>"
+        +(d.used?"<div class='redeem-item-used'>UTILISE</div>":"")
+      +"</div>"
+    +"</div>";
+  }).join("");
+}
+
+// Paiement via Redeem
+function payChooseRedeem(){
+  document.getElementById("redeemPayInp").value="";
+  document.getElementById("redeemPayInfo").style.display="none";
+  document.getElementById("redeemPayErr").style.display="none";
+  document.getElementById("payStep1").style.display="none";
+  document.getElementById("payStep2Redeem").style.display="block";
+}
+function payWithRedeem(){
+  var code=document.getElementById("redeemPayInp").value.trim().toUpperCase();
+  var errEl=document.getElementById("redeemPayErr");
+  var infoEl=document.getElementById("redeemPayInfo");
+  errEl.style.display="none";infoEl.style.display="none";
+  var codes=getRedeemCodes();
+  if(!codes[code]){errEl.textContent="Code invalide. Verifie et reessaie.";errEl.style.display="block";return;}
+  if(codes[code].used){errEl.textContent="Ce code a deja ete utilise.";errEl.style.display="block";return;}
+  var prixTotal = window._cartMode ? cartTotal() : (getLst().find(function(x){return x.id===sDetId;})||{price:0}).price;
+  if(codes[code].amount < prixTotal){
+    errEl.textContent="Montant insuffisant. Ce code vaut "+fS(codes[code].amount)+" mais le total est "+fS(prixTotal)+".";errEl.style.display="block";return;
+  }
+  if(window._cartMode){cartDoProcess("redeem",code);return;}
+  var list=getLst();var l=list.find(function(x){return x.id===sDetId;});
+  if(!l){return;}
+  // Tout bon - proceder
+  var reste=codes[code].amount - l.price;
+  var users=getUsers();var buyer=users[S.uid];var seller=users[l.sellerUid];
+  var now=new Date();
+  var date=now.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  var time=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  var ref="RDM-"+Math.random().toString(36).toUpperCase().slice(2,8);
+  // Crediter le reste sur le solde de l acheteur
+  if(reste>0){
+    buyer.balance=(buyer.balance||0)+reste;
+    buyer.history=buyer.history||[];
+    buyer.history.push({type:"received",name:"PayFire Redeem",amount:reste,note:"Reste code "+code,date:date,time:time,ref:ref});
+  }
+  buyer.history=buyer.history||[];
+  buyer.history.push({type:"sent",name:"Fire Stor (Redeem)",amount:l.price,note:"Achat: "+l.title,date:date,time:time,ref:ref});
+  if(seller){seller.balance=(seller.balance||0)+l.price;seller.history=seller.history||[];seller.history.push({type:"received",name:"Fire Stor (Redeem)",amount:l.price,note:"Vente: "+l.title,date:date,time:time,ref:ref});}
+  saveUsers(users);S.balance=buyer.balance;renderBal();sRefreshBal();
+  // Marquer code comme utilise
+  codes[code].used=true;codes[code].usedBy=S.uid;codes[code].usedAt=Date.now();
+  saveRedeemCodes(codes);
+  l.sold=true;saveLst(list);
+  var ords=getOrd();ords.push({id:"ord"+Date.now(),title:l.title,price:l.price,sellerName:l.sellerName,buyerUid:S.uid,date:date,time:time,ref:ref});saveOrd(ords);
+  payClose();storCloseDetail();storRender();
+  var msg="Achat confirme !";
+  if(reste>0) msg+=" "+fS(reste)+" credite sur ton solde.";
+  toast(msg);
+}
+
+</script>
+</body>
+</html>
